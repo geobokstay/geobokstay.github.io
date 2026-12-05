@@ -112,6 +112,18 @@
   .mlabel small { display: block; font-weight: 400; font-size: 11px; opacity: 0.9; }
   .mhint { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 76px); transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line);
     border-radius: 999px; padding: 6px 12px; font-size: 12.5px; white-space: nowrap; pointer-events: none; }
+  .chips-wrap { display: flex; align-items: center; gap: 6px; }
+  .chips-wrap .chips { flex: 1; min-width: 0; scroll-behavior: smooth; }
+  .nav { flex: none; width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); font: inherit; font-size: 17px; line-height: 1; cursor: pointer; }
+  .nav:disabled { opacity: 0.35; cursor: default; }
+  .nav[hidden] { display: none; }
+  .chips.drag, .row.scroll.drag { cursor: grabbing; scroll-behavior: auto; user-select: none; }
+  .hbar { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 76px); transform: translateX(-50%); background: var(--panel-solid); border: 1px solid var(--line);
+    border-radius: 14px; padding: 8px 10px; font-size: 12.5px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); box-shadow: 0 2px 10px rgba(0,0,0,0.18); }
+  .hbar[hidden] { display: none; }
+  .hbar span { padding: 0 4px; }
+  .hbar .chip { font-size: 12.5px; padding: 6px 10px; }
+  .hbar .chip:disabled { opacity: 0.4; cursor: default; }
   .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .row > b { font-size: 13px; min-width: 2.6em; }
   .row.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -130,6 +142,13 @@
 <div id="stage" aria-label="3D 모델 보기"></div>
 <div class="mlabel" id="mlabel" hidden></div>
 <div class="mhint" id="mhint" hidden>재려는 두 지점을 차례로 톡 눌러 주세요</div>
+<div class="hbar" id="hbar" hidden>
+  <span id="hmsg">숨길 물건을 눌러 주세요</span>
+  <button type="button" class="chip" id="h-same" disabled>같은 종류 모두 숨기기</button>
+  <button type="button" class="chip" id="h-undo" disabled>방금 것 되돌리기</button>
+  <button type="button" class="chip" id="h-all" disabled>모두 다시 보이기</button>
+  <button type="button" class="chip" id="h-done">끝내기</button>
+</div>
 
 <div class="top">
   <div class="title"><b>거복 키즈풀빌라 경주</b><span id="hint">한 손가락 회전 · 두 손가락 확대·이동</span></div>
@@ -166,9 +185,15 @@
     <button type="button" class="chip" id="look" aria-pressed="false">제자리 회전</button>
     <button type="button" class="chip" id="measure" aria-pressed="false">치수 재기</button>
     <button type="button" class="chip" id="night" aria-pressed="false">밤 조명</button>
+    <button type="button" class="chip" id="hide" aria-pressed="false">숨기기</button>
+    <button type="button" class="chip" id="unhide" hidden>모두 다시 보이기</button>
   </div>
   <div class="rail-head"><b>장면</b></div>
-  <div class="chips" id="chips"></div>
+  <div class="chips-wrap">
+    <button type="button" class="nav" id="chips-prev" aria-label="장면 목록 왼쪽으로" hidden>‹</button>
+    <div class="chips" id="chips"></div>
+    <button type="button" class="nav" id="chips-next" aria-label="장면 목록 오른쪽으로" hidden>›</button>
+  </div>
 </div>
 
 <div class="dwg" id="dwg" hidden>
@@ -558,7 +583,86 @@
     mHint.textContent = '재려는 두 지점을 차례로 톡 눌러 주세요';
     if (!on) clearMeasure();
   }
-  mBtn.addEventListener('click', () => setMeasure(!measureOn));
+  mBtn.addEventListener('click', () => { if (!measureOn) setHide(false); setMeasure(!measureOn); });
+
+  // ---- hide objects: tap a thing to hide it; undo / show all ----
+  let hideOn = false;
+  const hBtn = document.getElementById('hide'), hBar = document.getElementById('hbar'), hMsg = document.getElementById('hmsg');
+  const hSame = document.getElementById('h-same'), hUndo = document.getElementById('h-undo'), hAll = document.getElementById('h-all'), unhideBtn = document.getElementById('unhide');
+  const hStack = [];           // each: { mesh, tris: [triangle numbers], comp }
+  let hLast = null;
+  function hPrep(mesh) {       // split a merged mesh into separate connected pieces (once per mesh)
+    const g = mesh.geometry; if (g.userData.h) return g.userData.h;
+    const pa = g.attributes.position, n = pa.count;
+    let idx0; if (g.index) idx0 = g.index.array.slice(); else { idx0 = new Uint32Array(n); for (let i = 0; i < n; i++) idx0[i] = i; }
+    const weld = new Map(), par = new Int32Array(n);
+    for (let i = 0; i < n; i++) { const k = pa.getX(i) + ',' + pa.getY(i) + ',' + pa.getZ(i); const j = weld.get(k); if (j === undefined) { weld.set(k, i); par[i] = i; } else par[i] = j; }
+    const find = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+    const nt = idx0.length / 3 | 0;
+    for (let t = 0; t < nt; t++) { const a = find(idx0[t * 3]), b = find(idx0[t * 3 + 1]), c = find(idx0[t * 3 + 2]); if (b !== a) par[b] = a; const c2 = find(c); if (c2 !== a) par[c2] = a; }
+    const comp = new Int32Array(nt); for (let t = 0; t < nt; t++) comp[t] = find(idx0[t * 3]);
+    return (g.userData.h = { idx0, comp, hid: new Uint8Array(nt), nt });
+  }
+  function hApply(mesh) {
+    const g = mesh.geometry, h = g.userData.h; let m = 0;
+    for (let t = 0; t < h.nt; t++) if (!h.hid[t]) m++;
+    const out = new (h.idx0.constructor)(m * 3); let k = 0;
+    for (let t = 0; t < h.nt; t++) if (!h.hid[t]) { out[k++] = h.idx0[t * 3]; out[k++] = h.idx0[t * 3 + 1]; out[k++] = h.idx0[t * 3 + 2]; }
+    g.setIndex(new THREE.BufferAttribute(out, 1));
+    mesh.visible = m > 0;
+  }
+  function hRefresh() {
+    const n = hStack.length;
+    hUndo.disabled = !n; hAll.disabled = !n; unhideBtn.hidden = !n || hideOn; hSame.disabled = !hLast;
+    hMsg.textContent = n ? '숨긴 것 ' + n + '개 · 계속 눌러 숨길 수 있어요' : '숨길 물건을 눌러 주세요';
+    renderer.shadowMap.needsUpdate = true; touch(600);
+  }
+  function hHide(mesh, tris, comp) {
+    const h = mesh.geometry.userData.h; tris.forEach(t => { h.hid[t] = 1; });
+    hApply(mesh); hStack.push({ mesh, tris, comp });
+  }
+  function hideAt(cx, cy) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera({ x: ((cx - r.left) / r.width) * 2 - 1, y: -((cy - r.top) / r.height) * 2 + 1 }, camera);
+    let hits = ray.intersectObjects(pickMeshes, false).filter(h => h.object.visible);
+    if (cutOn) hits = hits.filter(h => h.point.y <= cutPlane.constant + 1e-4);
+    if (!hits.length) { hMsg.textContent = '그 지점에는 숨길 물건이 없어요'; return; }
+    const mesh = hits[0].object, h = hPrep(mesh);
+    // the hit's face index refers to the current (already thinned) index list, so find it by its corner points
+    const f = hits[0].face; let t0 = -1;
+    for (let t = 0; t < h.nt; t++) if (!h.hid[t] && h.idx0[t * 3] === f.a && h.idx0[t * 3 + 1] === f.b && h.idx0[t * 3 + 2] === f.c) { t0 = t; break; }
+    if (t0 < 0) return;
+    const c = h.comp[t0], tris = [];
+    for (let t = 0; t < h.nt; t++) if (h.comp[t] === c && !h.hid[t]) tris.push(t);
+    hHide(mesh, tris, c);
+    let rest = 0; for (let t = 0; t < h.nt; t++) if (!h.hid[t]) rest++;
+    hLast = rest ? mesh : null;
+    hRefresh();
+  }
+  hSame.addEventListener('click', () => {
+    if (!hLast) return; const h = hPrep(hLast), tris = [];
+    for (let t = 0; t < h.nt; t++) if (!h.hid[t]) tris.push(t);
+    if (tris.length) hHide(hLast, tris, -1);
+    hLast = null; hRefresh(); hMsg.textContent = '같은 종류를 모두 숨겼어요 · 숨긴 것 ' + hStack.length + '개';
+  });
+  hUndo.addEventListener('click', () => {
+    const e = hStack.pop(); if (!e) return;
+    const h = e.mesh.geometry.userData.h; e.tris.forEach(t => { h.hid[t] = 0; }); hApply(e.mesh); hLast = null; hRefresh();
+  });
+  function showAll() {
+    const seen = new Set();
+    hStack.forEach(e => { e.mesh.geometry.userData.h.hid.fill(0); seen.add(e.mesh); });
+    seen.forEach(hApply); hStack.length = 0; hLast = null; hRefresh();
+  }
+  hAll.addEventListener('click', showAll); unhideBtn.addEventListener('click', showAll);
+  function setHide(on) {
+    if (on === hideOn) return;
+    hideOn = on; hBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); hBar.hidden = !on;
+    if (on) setMeasure(false);
+    hLast = null; hRefresh();
+  }
+  hBtn.addEventListener('click', () => setHide(!hideOn));
+  document.getElementById('h-done').addEventListener('click', () => setHide(false));
   function addPoint(cx, cy) {
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera({ x: ((cx - r.left) / r.width) * 2 - 1, y: -((cy - r.top) / r.height) * 2 + 1 }, camera);
@@ -582,8 +686,8 @@
   const tapState = { id: null, x: 0, y: 0, t: 0 };
   renderer.domElement.addEventListener('pointerdown', (e) => { tapState.id = e.pointerId; tapState.x = e.clientX; tapState.y = e.clientY; tapState.t = performance.now(); tapState.multi = e.isPrimary === false; });
   renderer.domElement.addEventListener('pointerup', (e) => {
-    if (!measureOn || e.pointerId !== tapState.id || tapState.multi) return;
-    if (Math.hypot(e.clientX - tapState.x, e.clientY - tapState.y) < 8 && performance.now() - tapState.t < 500) addPoint(e.clientX, e.clientY);
+    if ((!measureOn && !hideOn) || e.pointerId !== tapState.id || tapState.multi) return;
+    if (Math.hypot(e.clientX - tapState.x, e.clientY - tapState.y) < 8 && performance.now() - tapState.t < 500) { if (hideOn) hideAt(e.clientX, e.clientY); else addPoint(e.clientX, e.clientY); }
   });
   const mProj = new THREE.Vector3();
   function updateMeasure() {
@@ -756,6 +860,37 @@
     b.addEventListener('click', () => { if (cutOn) setCut('off', false); goTo(i, true); setLook(v.g !== 'ISO' && v.g !== '전체'); });
     chips.appendChild(b);
   });
+
+  // ---- desktop: arrows, mouse wheel and drag move the button strips sideways ----
+  (function () {
+    const prev = document.getElementById('chips-prev'), next = document.getElementById('chips-next');
+    function upd() {
+      const over = chips.scrollWidth > chips.clientWidth + 4;
+      prev.hidden = next.hidden = !over;
+      prev.disabled = chips.scrollLeft <= 2; next.disabled = chips.scrollLeft >= chips.scrollWidth - chips.clientWidth - 2;
+    }
+    prev.addEventListener('click', () => chips.scrollBy({ left: -chips.clientWidth * 0.7 }));
+    next.addEventListener('click', () => chips.scrollBy({ left: chips.clientWidth * 0.7 }));
+    chips.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd);
+    if (window.ResizeObserver) new ResizeObserver(upd).observe(chips);
+    setTimeout(upd, 0); setTimeout(upd, 800);
+    [chips, document.querySelector('.row.scroll')].forEach((box) => {
+      box.addEventListener('wheel', (e) => {
+        if (box.scrollWidth <= box.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        e.preventDefault(); box.scrollBy({ left: e.deltaY, behavior: 'auto' });
+      }, { passive: false });
+      let d = null;
+      box.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button === 0) d = { x: e.clientX, s: box.scrollLeft, moved: false }; });
+      window.addEventListener('pointermove', (e) => {
+        if (!d) return; const dx = e.clientX - d.x;
+        if (!d.moved && Math.abs(dx) > 5) { d.moved = true; box.classList.add('drag'); }
+        if (d.moved) box.scrollLeft = d.s - dx;
+      });
+      window.addEventListener('pointerup', () => { if (d && d.moved) { box.classList.remove('drag'); sup = performance.now(); } d = null; });
+      let sup = -1e9;
+      box.addEventListener('click', (ev) => { if (performance.now() - sup < 80) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+    });
+  })();
 
   let anim = null;
   function goTo(i, smooth) {
