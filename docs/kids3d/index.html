@@ -137,10 +137,60 @@
   .cut-h { display: flex; align-items: center; gap: 8px; flex: 1 1 160px; min-width: 0; }
   .cut-h input { flex: 1; min-width: 0; accent-color: var(--accent); }
   .cut-h output { font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ink-dim); min-width: 3.6em; text-align: right; }
+  .slabel { background: #2b7bd6; color: #fff; font-size: 12px; padding: 3px 7px; }
+  .slabel.neg { background: #5c6670; }
+  .arow { display: flex; gap: 6px; align-items: center; flex-basis: 100%; }
+  .arow input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-solid); color: var(--ink); }
+  .arow b { font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .arow .sg.neg { background: #5c6670; color: #fff; border-color: #5c6670; }
+  .atot { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-basis: 100%; border-top: 1px solid var(--line); padding-top: 6px; }
+  .atot b { font-size: 14px; font-variant-numeric: tabular-nums; }
+  #alist { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; max-height: 32vh; overflow-y: auto; }
+  #alist[hidden] { display: none; }
+  .ovl { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  .rail { z-index: 2; }
+  .ovl[hidden] { display: none; }
+  .rlabel { position: fixed; transform: translate(-50%, -50%); background: rgba(255,255,255,0.9); color: #1f2a30; border: 1px solid #c9d3d8; border-radius: 8px;
+    padding: 3px 8px; text-align: center; line-height: 1.25; white-space: nowrap; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,0.15); font-size: 12px; }
+  .rlabel b { display: block; font-size: 12px; }
+  .rlabel span { display: block; font-size: 12px; font-variant-numeric: tabular-nums; color: #1f7a8c; font-weight: 700; }
+  .rlabel.out { background: rgba(255,255,255,0.75); }
+  .elabel { position: fixed; transform: translate(-50%, -150%); pointer-events: auto; font: inherit; font-size: 11.5px; font-weight: 700; color: #fff; border: 0; border-radius: 999px;
+    padding: 3px 8px; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+  .elabel.k-cam { background: #d81b60; } .elabel.k-net { background: #00897b; } .elabel.k-scr { background: #1e55c8; } .elabel.k-kt { background: #55606e; }
+  .ecard { position: fixed; z-index: 8; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 76px); transform: translateX(-50%); width: min(420px, calc(100vw - 24px));
+    background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); font-size: 13px; }
+  .ecard b { display: block; font-size: 15px; } .ecard span { color: var(--ink-dim); font-size: 12px; } .ecard p { margin: 8px 0 10px; line-height: 1.55; }
+  .ecard[hidden] { display: none; }
+  #ilabel { transform: translate(-50%, -115%); max-width: min(360px, calc(100vw - 24px)); white-space: normal; }
+  .shot { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,0.82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
+  .shot[hidden] { display: none; }
+  .shot img { max-width: 100%; max-height: calc(100% - 100px); border-radius: 8px; box-shadow: 0 4px 24px rgba(0,0,0,0.5); }
+  .shot p { margin: 0; color: #e8eef0; font-size: 13px; text-align: center; }
+  .shot .acts { display: flex; gap: 8px; }
 </style>
 
 <div id="stage" aria-label="3D 모델 보기"></div>
 <div class="mlabel" id="mlabel" hidden></div>
+<div class="mlabel" id="alabel" hidden></div>
+<div class="mlabel" id="ilabel" hidden></div>
+<div class="ovl" id="slabels" hidden></div>
+<div class="ovl" id="rlabels" hidden></div>
+<div class="ovl" id="elabels" hidden></div>
+<div class="ecard" id="ecard" hidden></div>
+<div class="shot" id="shot" hidden>
+  <img id="shot-img" alt="저장할 화면">
+  <p>휴대폰은 사진을 길게 눌러 저장할 수 있어요</p>
+  <div class="acts"><button type="button" class="chip" id="shot-dl">내려받기</button><button type="button" class="chip" id="shot-close">닫기</button></div>
+</div>
+<div class="hbar" id="abar" hidden>
+  <span id="amsg"></span>
+  <button type="button" class="chip" id="a-save" hidden>목록에 담기</button>
+  <button type="button" class="chip" id="a-undo" hidden disabled>마지막 점 지우기</button>
+  <button type="button" class="chip" id="a-clear" disabled>새로 그리기</button>
+  <button type="button" class="chip" id="a-done">끝내기</button>
+  <div id="alist" hidden></div>
+</div>
 <div class="mhint" id="mhint" hidden>재려는 두 지점을 차례로 톡 눌러 주세요</div>
 <div class="hbar" id="hbar" hidden>
   <span id="hmsg">숨길 물건을 눌러 주세요</span>
@@ -184,6 +234,12 @@
     </div>
     <button type="button" class="chip" id="look" aria-pressed="false">제자리 회전</button>
     <button type="button" class="chip" id="measure" aria-pressed="false">치수 재기</button>
+    <button type="button" class="chip" id="area-rect" aria-pressed="false">네모 면적</button>
+    <button type="button" class="chip" id="area-poly" aria-pressed="false">점 찍어 면적</button>
+    <button type="button" class="chip" id="rooms" aria-pressed="false">방 면적</button>
+    <button type="button" class="chip" id="info" aria-pressed="false">자재 보기</button>
+    <button type="button" class="chip" id="equip" aria-pressed="false">설비 보기</button>
+    <button type="button" class="chip" id="snap">화면 저장</button>
     <button type="button" class="chip" id="night" aria-pressed="false">밤 조명</button>
     <button type="button" class="chip" id="hide" aria-pressed="false">숨기기</button>
     <button type="button" class="chip" id="unhide" hidden>모두 다시 보이기</button>
@@ -215,8 +271,8 @@
 </div>
 
 <script id="views" type="application/json">[{"g": "전체", "n": "전체(1)", "p": [11.1076, 4.7, -36.8049], "t": [11.1549, 4.6942, -31.8051], "u": [0.0, 1.0, 0.0012]}, {"g": "전체", "n": "전체(2)", "p": [-0.6141, 4.5, -34.8345], "t": [1.8673, 4.5, -30.4936], "u": [-0.0, 1.0, -0.0]}, {"g": "전체", "n": "전체(3)", "p": [-13.0115, 4.3, -10.7851], "t": [-8.0115, 4.3, -10.7876], "u": [-0.0, 1.0, 0.0]}, {"g": "A입구", "n": "A입구(1)", "p": [2.308, 3.4, -27.29], "t": [5.3138, 3.4, -23.2944], "u": [-0.0, 1.0, -0.0]}, {"g": "A입구", "n": "A입구(2)", "p": [0.9182, 3.2, -22.5026], "t": [5.2317, 3.2, -19.9741], "u": [0.0, 1.0, 0.0]}, {"g": "A입구", "n": "A입구(3)", "p": [16.3483, 3.2, -25.8913], "t": [13.5783, 3.2, -21.7288], "u": [0.0, 1.0, -0.0]}, {"g": "1F", "n": "1F(1)", "p": [11.9716, 3.3255, -14.2411], "t": [11.9935, 3.3255, -9.2412], "u": [0.0, 1.0, -0.0]}, {"g": "1F", "n": "1F(2)", "p": [10.1017, 3.2146, -11.5597], "t": [15.1017, 3.2146, -11.5694], "u": [0.0, 1.0, 0.0]}, {"g": "1F", "n": "1F(3)", "p": [12.0158, 3.6, -10.8922], "t": [11.999, 3.6, -15.8922], "u": [0.0, 1.0, 0.0]}, {"g": "1F", "n": "1F(4)", "p": [13.2514, 3.6294, -10.8966], "t": [13.28, 3.6294, -15.8965], "u": [0.0, 1.0, 0.0]}, {"g": "1F", "n": "1F(5)", "p": [13.3529, 3.4543, -11.4426], "t": [10.8352, 3.4543, -15.7625], "u": [0.0, 1.0, -0.0]}, {"g": "키즈룸", "n": "키즈룸(1)", "p": [8.2547, 3.3481, -13.0949], "t": [8.2453, 3.3481, -8.0949], "u": [-0.0, 1.0, -0.0]}, {"g": "키즈룸", "n": "키즈룸(2)", "p": [9.7649, 3.0863, -12.9805], "t": [5.9894, 3.0863, -9.7026], "u": [0.0, 1.0, 0.0]}, {"g": "욕실", "n": "욕실(1)", "p": [13.8706, 3.3806, -13.5662], "t": [18.868, 3.3806, -13.4049], "u": [-0.0, 1.0, 0.0]}, {"g": "욕실", "n": "욕실(2)", "p": [14.4914, 3.2854, -11.5373], "t": [18.2992, 3.2854, -14.7778], "u": [0.0, 1.0, 0.0]}, {"g": "욕실", "n": "욕실(3)", "p": [15.1986, 3.4, -11.799], "t": [15.1435, 3.4, -16.7986], "u": [0.0, 1.0, 0.0]}, {"g": "1F침실", "n": "1F침실", "p": [13.9192, 3.3232, -15.1394], "t": [18.0473, 3.3232, -17.9605], "u": [-0.0, 1.0, -0.0]}, {"g": "샌드풀", "n": "샌드풀(1)", "p": [14.7596, 2.4, -2.9445], "t": [10.7307, 2.4, -5.9055], "u": [0.0, 1.0, 0.0]}, {"g": "샌드풀", "n": "샌드풀(2)", "p": [15.7307, 2.5, -8.4138], "t": [10.8579, 2.5, -7.2932], "u": [0.0, 1.0, -0.0]}, {"g": "샌드풀", "n": "샌드풀(3)", "p": [14.0533, 8.9007, -0.1694], "t": [11.9141, 5.6085, -3.2653], "u": [-0.3743, 0.7526, -0.5417]}, {"g": "샌드풀", "n": "샌드풀(4)", "p": [3.8644, 7.5109, -1.0173], "t": [7.0008, 4.8655, -3.8747], "u": [0.3911, 0.8486, -0.3563]}, {"g": "바베큐존", "n": "바베큐존(1)", "p": [6.9935, 2.8188, -5.3298], "t": [11.9924, 2.8188, -5.2261], "u": [0.0, 1.0, -0.0]}, {"g": "바베큐존", "n": "바베큐존(2)", "p": [7.3065, 2.5784, -6.5577], "t": [12.3064, 2.5784, -6.5189], "u": [0.0, 1.0, -0.0]}, {"g": "바베큐존", "n": "바베큐존(3)", "p": [11.0904, 2.8, -4.2464], "t": [15.8565, 2.8, -5.7577], "u": [-0.0, 1.0, 0.0]}, {"g": "바베큐존", "n": "바베큐존(4)", "p": [10.4734, 2.7843, -8.6696], "t": [14.9498, 2.7843, -6.4421], "u": [0.0, 1.0, -0.0]}, {"g": "모래사장", "n": "모래사장", "p": [13.9713, 2.45, -7.5116], "t": [18.5128, 2.45, -9.6032], "u": [-0.0, 1.0, 0.0]}, {"g": "B입구", "n": "B입구(1)", "p": [-3.1691, 2.5, -9.1775], "t": [1.8308, 2.5, -9.1373], "u": [-0.0, 1.0, -0.0]}, {"g": "B입구", "n": "B입구(2)", "p": [-2.3329, 2.5, -10.4088], "t": [2.4538, 2.5, -8.9641], "u": [-0.0, 1.0, -0.0]}, {"g": "2F_바베큐존", "n": "2F_바베큐존", "p": [6.2798, 6.2956, -10.9851], "t": [9.6671, 6.2956, -7.3072], "u": [-0.0, 1.0, 0.0]}, {"g": "자쿠지", "n": "자쿠지(1)", "p": [11.5486, 6.4262, -11.4532], "t": [16.5484, 6.4262, -11.4107], "u": [0.0, 1.0, -0.0]}, {"g": "자쿠지", "n": "자쿠지(2)", "p": [13.3399, 6.529, -11.4547], "t": [18.3397, 6.529, -11.4976], "u": [-0.0, 1.0, -0.0]}, {"g": "2F", "n": "2F(1)", "p": [11.8681, 6.6369, -14.5601], "t": [16.8681, 6.6369, -14.5414], "u": [0.0, 1.0, -0.0]}, {"g": "2F", "n": "2F(2)", "p": [13.0833, 6.7724, -15.2766], "t": [18.0833, 6.7724, -15.2526], "u": [-0.0, 1.0, 0.0]}, {"g": "2F", "n": "2F(3)", "p": [15.1425, 6.6935, -15.8799], "t": [15.0949, 6.6935, -10.8801], "u": [-0.0, 1.0, -0.0]}, {"g": "2F", "n": "2F(4)", "p": [15.5161, 6.6, -13.1733], "t": [15.4998, 6.6, -18.1733], "u": [0.0, 1.0, 0.0]}, {"g": "2F", "n": "2F(5)", "p": [15.959, 6.8303, -15.0063], "t": [10.9598, 6.8303, -14.9214], "u": [0.0, 1.0, 0.0]}, {"g": "2F침실", "n": "2F침실(1)", "p": [10.8988, 6.7003, -14.8195], "t": [7.6469, 6.7003, -11.0214], "u": [-0.0, 1.0, -0.0]}, {"g": "2F침실", "n": "2F침실(2)", "p": [11.0015, 6.4454, -17.5596], "t": [7.7412, 6.4454, -13.7687], "u": [-0.0, 1.0, -0.0]}, {"g": "ISO", "n": "ISO_(1)", "p": [5.3984, 42.0625, 1.317], "t": [5.9657, 37.3315, -0.1983], "u": [0.3318, 0.3236, -0.8861]}, {"g": "ISO", "n": "ISO_(2)", "p": [13.7072, 25.111, -8.153], "t": [13.4481, 20.2927, -9.4635], "u": [-0.1869, 0.2672, -0.9453]}, {"g": "ISO", "n": "ISO_(3)", "p": [14.052, 29.164, -8.1284], "t": [13.7882, 24.3305, -9.3806], "u": [-0.1993, 0.256, -0.9459]}]</script>
+<script id="extra" type="application/json">{"floors":[{"name":"1층","x0":259260,"y0":47410,"cx0":237000,"cy1":69000,"W":240,"H":200,"cell":100,"grid":"H4sIAMSzGmsC/+3d63qiMBSF4ZXqyIxMuP/LrVad8QCEw06ys/f6/lVpH15AoAFagDHGGGOMMcYYY2xN8b3/L9l2fnrjzDQGoMa8cWHNe+O6mvXGbTXnjfvS7R3uCUBVe4e3pLT00ksvvea8XSrg93P00rvCO0Rf3ujLG+nN6+1cbc+x8+Xtqnslt+gWvGUHDOgdy5u38+bt8nq/5rtO8iuRsLeT8g700ksvvfm8WYevtK7fP/+il1566aW3gDd680Zv3vQIpaXzDY/e6Mqb/AxHe96C18Qb8IouBnrpNe79+rLrHUail1566aVX4eEogzcEzd6ZiS/UEO7eexdZCA/e+PXfELKAi3iv8/7mvb405b2Iw63H/DXlvc97mH9p9FseUxj3hja8p9fClrx5x5cAvfRW954UepHTe/LmPTnzThxTjXu9rV9fXguf34FeejV6Qa+AF2r3z/SKem/k9r2gl15LXmwZn6zvBb30Ln+ebmJu6a3kBb2bwTNeNeNXsndQhkwp9Qb1XtFbZAO9xrwow6W31v3ujW3Pwjf1C4zMte1dch8OUu9D7v4NZ17hp1TmOIdDwns05T0kvMejGe9hrusEx3SKvGjHC3nv39ckvfu3anr3gelV5QXk/149vfQ27wW9Cr3I4cWzVPb8SpEXfr2DI++tq/b5NwglXiAfePDhHb8CTq8B7+jTsZq8QAmwYS/ote2FZi9QBGzbC29eePNCqRcoA7bvhTcvvHmRyRtjjFEhN33FEKX/xS5KgZ14kcO7A45SYB1eoBQY58nQb02lF/m8vUov8nl7b95eIfcH7MoLJdszyoFV7K9QslXe8R/REncavNW7+oRDsffVPfmeai8ceX9clb3FVy2ceSfAdr3jYMPeUXAhb51dM87p04iPw/Djqwa9Z2zwipxv1Dr00lvEW/HU6nE49uJ9X9EGvR/wZ8xGb9+M9w2z1bsGjIreXsq7AlzP+4nZ7l0OruZNDGHMtnggRE+9sHdx1b39rtlv0ZtpTWriQmwWvHlXLhEwxhhjjDHGGNvXN6GY0+CAuwAA","names":["라운지·주방","침실 A","침실 B","키즈룸","욕실 A","욕실 B","바베큐존","샤워룸","세탁실","창고","기계실·히트펌프실","캐리어 보관함","외부 마당(수영장·모래사장)","외부 서측(주출입)"],"ymin":1.0,"ymax":5.25},{"name":"2층","x0":291200,"y0":47390,"cx0":270000,"cy1":69000,"W":220,"H":200,"cell":100,"grid":"H4sIAMSzGmsC/+3d0Y6iQBgF4epF+/0fedYrdBxdWGDo/1h1ZWJI+EQ6CNiAmZmZmZmZfWJ9bZGoAh9CH6VE0462PmqRqA22XqRE0ypbr1miSVsuTZs2bQ4l2rRpc5jUpk2bNm0ptpHPtATb0KYt0tZepE2bNm0L10tbua/k5VaO7f6tmZZmu1y0FbaF7W+Xh24ybdq07XDbjDZt2rRp28P2lqZN23C2k04y88G2vpNtfl3L1t5U3NZybW1VQw+T321N2xm4X7e10W135/DasDi22L6lrfVqtut1qW3kw8mfF4yzXe9baOuptt895tKmTRvj/D9YmzZt49laQRuLbNMUa5v+Ntvm3zun3se8j216tp0/pcaGFZjfnyZttWzTQ4/Dxp9/NYSNZbaVtKNt7GhrNW0ssLUoW9+0t5WyTStpB9s2jdVPtinY9rBA2na7Vy7ZcL2PMZlaNRva4m18lu3pWHkgG9pe4bRpO32GV201bWgbwIa217h025u0DTQ3u7bFtoPOlxw6m/4i23HXOjgSd66Nw23nXaPS9r8ro+0gG5D64BGfqlIURy4OcnEE4wjGkYuDXJy2mjhycZCLIxgHPjayIA5ycQTjCMaRiwN8cHBBHME4cnGQiyMYp60kDnJxBOMIxpGLg1wcwTiCceTiIBdHMI5gHLk4yMURjCMYF2yDXBzjlGzbHU9UwTQzMzMzMzuiLwXjZgTgqwAA","names":["라운지·주방","침실 A","침실 B","욕실 A","욕실 B","외부 테라스·자쿠지"],"ymin":5.25,"ymax":9.5}],"rooms":[{"f":0,"name":"라운지·주방","a":27.27,"out":false,"p":[11.91,2.4299999999999997,-13.56]},{"f":0,"name":"침실 A","a":10.15,"out":false,"p":[15.63,2.4299999999999997,-16.64]},{"f":0,"name":"침실 B","a":9.04,"out":false,"p":[8.31,2.4299999999999997,-14.92]},{"f":0,"name":"키즈룸","a":10.96,"out":false,"p":[8.15,2.4299999999999997,-11.52]},{"f":0,"name":"욕실 A","a":10.31,"out":false,"p":[15.63,2.4299999999999997,-13.12]},{"f":0,"name":"욕실 B","a":3.37,"out":false,"p":[12.95,2.4299999999999997,-17.4]},{"f":0,"name":"바베큐존","a":11.77,"out":false,"p":[16.97,2.4299999999999997,-5.98]},{"f":0,"name":"샤워룸","a":2.33,"out":false,"p":[17.93,2.4299999999999997,-3.1]},{"f":0,"name":"세탁실","a":0.81,"out":false,"p":[16.17,2.4299999999999997,-3.08]},{"f":0,"name":"창고","a":5.18,"out":false,"p":[5.37,2.4299999999999997,-15.54]},{"f":0,"name":"기계실·히트펌프실","a":16.39,"out":false,"p":[4.65,2.4299999999999997,-12.88]},{"f":0,"name":"캐리어 보관함","a":1.7,"out":false,"p":[8.97,2.4299999999999997,-17.7]},{"f":0,"name":"외부 마당(수영장·모래사장)","a":104.49,"out":true,"p":[11.79,2.4299999999999997,-5.64]},{"f":0,"name":"외부 서측(주출입)","a":20.96,"out":true,"p":[12.43,2.4299999999999997,-19.48]},{"f":1,"name":"라운지·주방","a":17.14,"out":false,"p":[12.87,5.63,-14.86]},{"f":1,"name":"침실 A","a":10.69,"out":false,"p":[9.73,5.63,-13.44]},{"f":1,"name":"침실 B","a":5.07,"out":false,"p":[9.67,5.63,-16.74]},{"f":1,"name":"욕실 A","a":3.17,"out":false,"p":[14.11,5.63,-17.52]},{"f":1,"name":"욕실 B","a":1.81,"out":false,"p":[12.21,5.63,-16.98]},{"f":1,"name":"외부 테라스·자쿠지","a":229.05,"out":true,"p":[14.65,5.63,-6.84]}],"equip":[{"id":"hub","k":"net","t":"창고 통신함","s":"공유기·스위치·녹화기·HDD","d":"선이 시작되는 곳. KT 모뎀 → ER605W → TL-SG1218MPE → NVR1008H(+WD Purple 4TB). 선택: OC200. 카메라 8대와 벽 와이파이 3대의 랜선이 모두 여기로 모여요","p":[5.75,3.5,-15.89],"g":0},{"id":"tapoS","k":"cam","t":"Tapo C246D","s":"창고","d":"회전형 듀얼렌즈 와이파이 홈캠 + microSD. 마이크 끔. 위치는 예시","p":[4.98,3.9,-14.68],"g":1},{"id":"tapoM","k":"cam","t":"Tapo C246D","s":"기계실","d":"회전형 듀얼렌즈 와이파이 홈캠 + microSD. 마이크 끔. 위치는 예시","p":[4.67,3.9,-12.6],"g":1},{"id":"c4","k":"cam","t":"C540 · 4mm","s":"왼쪽 아래 바깥","d":"VIGI C540 4mm (79°)","p":[8.43,4.2,-19.25],"g":0,"cam":{"a":50,"f":79}},{"id":"c1","k":"cam","t":"C540 · 4mm","s":"왼쪽 위 바깥","d":"VIGI C540 4mm (79°)","p":[19.29,4.2,-18.56],"g":0,"cam":{"a":90,"f":79}},{"id":"c2","k":"cam","t":"C440 · 2.8mm","s":"위쪽 담장","d":"VIGI C440 2.8mm (101°)","p":[19.57,4.2,-11.02],"g":0,"cam":{"a":45,"f":100}},{"id":"c3","k":"cam","t":"C440 · 2.8mm","s":"수영장 오른쪽","d":"VIGI C440 2.8mm (101°)","p":[15.16,4.2,-1.72],"g":0,"cam":{"a":140,"f":100}},{"id":"c5","k":"cam","t":"C440 · 2.8mm","s":"아래쪽 마당","d":"VIGI C440 2.8mm (101°)","p":[3.82,4.2,-8.21],"g":0,"cam":{"a":315,"f":100}},{"id":"ck","k":"cam","t":"C240 · 2.8mm","s":"키즈룸 천장","d":"VIGI C240 2.8mm. 녹화·마이크 끔","p":[9.57,4.5,-13.11],"g":0,"cam":{"a":45,"f":100}},{"id":"ap1","k":"net","t":"EAP655-Wall","s":"1층 거실 와이파이","d":"벽부착 와이파이 AP. 아래 랜 포트에 셋톱박스·화면 장치","p":[10.18,3.5,-11.79],"g":0},{"id":"mon2","k":"scr","t":"모니터 + TV박스","s":"수영장 화면","d":"CCTV 모니터② + 컴스 EL564","p":[10.17,3.9,-11.08],"g":0},{"id":"stb1","k":"kt","t":"KT 셋톱박스","s":"→ 천장 빔 (HDMI)","d":"KT 제공. 빔 프로젝터 기종 미정","p":[11.9,3.3,-12.69],"g":0},{"id":"apB","k":"net","t":"EAP655-Wall","s":"바베큐존 와이파이","d":"벽부착 와이파이 AP","p":[16.2,3.5,-7.91],"g":0},{"id":"mon1","k":"scr","t":"모니터 + TV박스","s":"키즈룸 화면","d":"CCTV 모니터① + 컴스 EL564","p":[16.12,3.9,-7.17],"g":0},{"id":"kid","k":"scr","t":"모니터 + 플레이어","s":"키즈룸 복층","d":"유니콘 AV-M7 + 스마트 플러그 Tapo P110. 위치는 예시","p":[7.21,4.3,-10.72],"g":1},{"id":"ap2","k":"net","t":"EAP655-Wall","s":"2층 거실 와이파이","d":"벽부착 와이파이 AP. 랜선은 1층 창고로 직결","p":[15.9,6.5,-16.17],"g":0},{"id":"stb2","k":"kt","t":"KT 셋톱박스","s":"→ 천장 빔 (HDMI)","d":"KT 제공(추가 단말). 빔 프로젝터 기종 미정","p":[15.44,6.3,-16.16],"g":0},{"id":"cB","k":"cam","t":"C540 · 4mm","s":"2층 출입구","d":"VIGI C540 4mm (79°)","p":[13.94,7.6,-11.11],"g":0,"cam":{"a":90,"f":79}},{"id":"cD","k":"cam","t":"C540 · 4mm","s":"왼쪽 아래 계단 쪽","d":"VIGI C540 4mm (79°)","p":[8.16,7.6,-16.8],"g":0,"cam":{"a":40,"f":79}},{"id":"pj1","k":"scr","t":"빔프로젝터","s":"1층 거실 천장","d":"엑스지미 호라이즌 20 검토 중(렌즈 시프트로 비켜 쏨). 격자 천장 박스 옆 띠 천장, 화면 가운데에서 옆으로 약 0.99m, 렌즈 높이 바닥에서 약 1.95m, 화면까지 약 3.0m(100인치 기준). 셋톱박스와 HDMI로 연결.","p":[10.9,4.33,-12.94],"beam":"sc1"},{"id":"sc1","k":"scr","t":"스크린 100인치","s":"1층 거실 (크기 최종 미정)","d":"스크린 벽 정중앙(사장님 결정). 100인치 221×125cm 기준, 화면 가운데 높이 1.2m, 블랙 여백 550~650mm 권장. 110·120인치도 검토 중.","p":[11.89,3.58,-9.95],"scr":[2.21,1.25,0,0,-1]},{"id":"pj2","k":"scr","t":"빔프로젝터","s":"2층 거실 천장","d":"뒤쪽 살 벽 위 천장, 화면 정면. 화면까지 약 2.1m.","p":[15.62,7.6,-15.95],"beam":"sc2"},{"id":"sc2","k":"scr","t":"스크린 80인치","s":"2층 거실 (확정)","d":"80인치 177×100cm, 창 앞 블랙백 전동 스크린. 위 끝 1.80m · 아래 끝 0.80m(바닥 기준), 블랙 여백 약 400mm, 케이스 200cm 이하.","p":[15.62,6.88,-13.84],"scr":[1.77,1.0,0,0,-1]}],"sched":{"SW-01":["투피스 양변기","W410 * D700 * H740","-","전체 BATHROOM","대림바스"],"SW-02":["아르노 라운드 세면기","W505 * D445 * H380","-","전체 BATHROOM","대림바스"],"SW-04":["로톤도 니켈 샤워수전","-","NICKEL","전체 BATHROOM","대림바스"],"SW-05":["욕조수전","-","NICKEL","1F BATHROOM A","PROBATH"],"SW-07":["제작수전 + 샤워수전 믹서","-","NICKEL","2F JACUZZI","-"],"SW-03":["에떼르노 원홀 세면수전 / E7-1001","W540 * D460 * H410","NICKEL","전체 BATHROOM","-"],"SW-06":["수전","","","1F 모래사장",""],"SW-08":["주방수전","-","-","1, 2층 주방","대림바스"],"SW-09":["싱크대 / 백조 SQSR630","W630 * D450 * H245","-","전체 KITCHEN","BAEKJO"],"SW-10":["스테인리스 청소건 IMP-GRGUN","","","화장실","BATHDAY"],"SW-11":["HEWI 유아용 의자","W378 * D408","좌석 표면 색상 74","1F BATHROOM A","HEWI"],"LT-01":["LED 바 / LED T5","-","3000K","간접등",""],"LT-02":["3인치 매입등","⌀85 * H45 (CUT ⌀75mm)","3000K / WHITE, BLACK / 10W","전체 천장",""],"LT-03":["스핀렌즈 매입등","-","3000K / 30W","1, 2층 현관",""],"LT-04":["LED 방습등 / 10W / 3000K","⌀82 * H45 (타공 ⌀70)","-","각 층 욕실",""],"LT-05":["LED 엣지평판 직부등","-","5700K / 50W","창고 및 기계실",""],"LT-06":["LED 지중등 / 1W / 3000K","W52 * L86","-","외부",""],"LT-07":["스테인리스 LED 수목등","-","3000K","외부",""],"LT-08":["제작 조명 / 3000K","-","-","외부",""],"LT-09":["수영장 / LED 수중등","-","3000K","샌드풀",""],"LT-10":["외부 벽등","-","3000K / 7W","각 층 출입구",""],"SW-12":["HEWI 유아용 샤워레일 / 후크","H600 (직경 33mm)","레일 색상 74, 샤워홀더색상 36","1F BATHROOM A","HEWI"],"SW-13":["HEWI 유아용 핸들","L600","암 색상 74, 벽면 플레이트 색상 72","1F BATHROOM A","HEWI"],"SW-14":["","","","",""],"SW-15":["","","","",""],"PT-01":["테라코 사하라 도장","-","삼화 B1783","외벽",""],"ST-03":["자갈","-","-","외부 출입구 바닥",""],"PT-02":["수성 도장","-","삼화 B1783","외벽",""],"PT-04":["수성도장","-","삼화 2096E","외부 포인트, 미끄럼틀 등",""],"ST-02":["KING MARBLE PINK MOS","W500 * L500 * 10T","IVORY, PINK MIX","바베큐존 바닥",""],"SH-01":["KD003 파사디아 솔트 (방염)","-","IVORY","1,2층 벽면",""],"PT-03":["수성 도장","-","삼화 2003E","외부 기와",""],"ST-01":["KING MARBLE GRAY MOS","W500 * L500 * 10T","DARK GRAY","외부 현관 바닥",""],"WD-03":["나투스 강 KT710 스모크블랙","W143 * L1,205 * 7.5T","BLACK","2층 내부 바닥",""],"WD-02":["방킬라이 위 블랙 스테인","W90 * L1,800 * 20T","-","2층 출입구 벽체",""],"ST-04":["석재타일 / 마천 D","W600 * L600 * 18T","-","2층 테라스, 현관 바닥",""],"ST-05":["콩자갈","-","WHITE","2층 자쿠지 바닥",""],"ST-06":["석재 / 마천석 잔다듬","-","-","2층 라운지 테이블 상판",""],"WD-01":["삼나무 루버 위 투명 오일 스테인","W100 * L2,400","-","1층 현관 외벽, 모래사장 벽면",""],"SH-02":["GD007 (방염)","-","WOOD","1층 키즈룸, 주방",""],"TL-05":["EPIC 6601","W600 * L600 * 10T","IVORY","1층 욕실 B, 바베큐존 샤워실",""],"SH-03":["PW 719 (방염)","-","SAW Oak","2층 라운지, 침실",""],"TL-01":["G23 - WHITE - NS","W23 * L23 * 5T","WHITE","1층 욕실 A 하부",""],"TL-02":["G23 - PISTACHIO - NS","W23 * L23 * 5T","GREEN","1층 욕실 A 하부 포인트",""],"TL-04":["BT-PD126332","W600 * L1,200 * 10T","IVORY","1층 욕실 A 상부",""],"OT-02":["한지아크릴","-","-","1,2층 라운지 벽면, 천장, 주방 벽면 포인트",""],"SH-05":["ST656 (방염)","-","Stone","1층 주방 싱크대 하부 포인트",""],"TL-03":["ZELL BOSCO","W100 * L100 * 10T","GREEN","1층 욕실 A 벽체 일부",""],"OT-01":["LVT - UNL 5563","W914.4 * L914.4 * 5T","-","1층 바닥",""],"FA-02":["야외용 패브릭 / CASTLE 01","-","WHITE","자쿠지 소파",""],"LE-02":["AL - 820 Verdone","-","GREEN","1층 라운지 소파, 놀이방 계단",""],"OT-03":["탄성고무칩","-","IVORY","1층 샌드풀 바닥",""],"OT-04":["LPM","-","-","1층 바베큐존 상부장, 하부장",""],"GL-01":["투명강화유리","-","-","욕실 파티션",""],"GL-02":["은경","-","-","1층 현관, 침실",""],"MT-01":["S'STL VIBRATION","-","-","1~2층 싱크대 상판, 선반",""],"SH-04":["ECF01 Easy Clean Film","1220mm * 50m","-","1층 키즈룸 벽면",""],"PT-05":["수성도장","-","삼화 B1775","전체 천장",""],"LE-01":["AL - 823 Caffelatte","-","WOOD","1층 침실",""],"FA-01":["LINEN APN 8000-05","-","DARK GRAY","2층 라운지 소파",""],"TL-06":["AKUA DARK","W600 * L600 * 10T","DARK GRAY","2층 욕실",""],"OT-05":["칠판","-","-","1층 모래사장 벽면",""]},"map":{"material_2|바닥":["OT-01","높음"],"BLACK_WOOD|바닥":["WD-03","높음"],"material_21|*":["TL-05","높음"],"material_3|*":["TL-01","추정"],"material_10|벽":["TL-02","추정"],"material_46|벽":["SH-01","추정"],"material_46|천장":["PT-05","추정"],"조명|천장":["OT-02","추정"],"바리솔|*":["OT-02","추정"],"material_6|*":["SH-02","추정"],"material_42|벽":["LE-01","추정"],"_0010_Snow|벽":["SH-04","추정"],"material_12|*":["PT-01","높음"],"outdoor_wood|*":["WD-01","높음"],"Pebble|바닥":["ST-03","추정"],"material_55|바닥":["OT-03","추정"],"바이브레이션|*":["MT-01","높음"],"_0072_DarkSeaGreen|*":["LE-02","추정"],"Blacktextile|*":["FA-01","추정"],"material_42|*":["LE-01","추정"],"스텐|*":["GL-02","추정"],"유리|*":["GL-01","추정"],"FLOOR_PTILE|바닥":["OT-01","추정"]},"special":{"Water_Pool_Light":"(수영장 수면)","Basic_Concrete":"(구조체·마감 미지정)","Basic_Concrete_2":"(구조체·마감 미지정)","material":"(재질 없음)","_0133_Gray":"(구조체·마감 미지정)","잔디":"(잔디)"}}</script>
 <script id="sheets" type="application/json">[{"i": 0, "cat": "list", "no": "L-000", "t": "표지", "w": 2482, "h": 1755}, {"i": 1, "cat": "list", "no": "L-001", "t": "도면 목록표 1", "w": 2482, "h": 1755}, {"i": 2, "cat": "list", "no": "L-002", "t": "도면 목록표 2", "w": 2482, "h": 1755}, {"i": 3, "cat": "list", "no": "L-003", "t": "마감재 목록표 1", "w": 2482, "h": 1755}, {"i": 4, "cat": "list", "no": "L-004", "t": "마감재 목록표 2", "w": 2482, "h": 1755}, {"i": 5, "cat": "list", "no": "L-005", "t": "마감재 목록표 3", "w": 2482, "h": 1755}, {"i": 6, "cat": "list", "no": "L-005", "t": "조명 목록표", "w": 2482, "h": 1755}, {"i": 7, "cat": "list", "no": "L-006", "t": "위생도기 목록표", "w": 2482, "h": 1755}, {"i": 8, "cat": "list", "no": "L-007", "t": "투시도 1", "w": 2482, "h": 1755}, {"i": 9, "cat": "list", "no": "L-008", "t": "투시도 2", "w": 2482, "h": 1755}, {"i": 10, "cat": "plan", "no": "I-101", "t": "1층 평면도", "w": 2482, "h": 1755}, {"i": 11, "cat": "plan", "no": "I-201", "t": "2층 평면도", "w": 2482, "h": 1755}, {"i": 12, "cat": "plan", "no": "I-102", "t": "1층 천장도", "w": 2482, "h": 1755}, {"i": 13, "cat": "plan", "no": "I-202", "t": "2층 천장도", "w": 2482, "h": 1755}, {"i": 14, "cat": "plan", "no": "I-103", "t": "1층 전기도", "w": 2482, "h": 1755}, {"i": 15, "cat": "plan", "no": "I-203", "t": "2층 전기도", "w": 2482, "h": 1755}, {"i": 16, "cat": "plan", "no": "I-104", "t": "1층 설비도", "w": 2482, "h": 1755}, {"i": 17, "cat": "plan", "no": "I-204", "t": "2층 설비도", "w": 2482, "h": 1755}, {"i": 18, "cat": "plan", "no": "I-105", "t": "1층 기호도", "w": 2482, "h": 1755}, {"i": 19, "cat": "plan", "no": "I-205", "t": "2층 기호도", "w": 2482, "h": 1755}, {"i": 20, "cat": "facade", "no": "E-001", "t": "외부 입면도 A", "w": 2482, "h": 1755}, {"i": 21, "cat": "facade", "no": "E-002", "t": "외부 입면도 B", "w": 2482, "h": 1755}, {"i": 22, "cat": "facade", "no": "E-003", "t": "외부 입면도 C,D,E", "w": 2482, "h": 1755}, {"i": 23, "cat": "facade", "no": "E-004", "t": "외부 입면도 F", "w": 2482, "h": 1755}, {"i": 24, "cat": "facade", "no": "E-005", "t": "외부 입면도 G,H", "w": 2482, "h": 1755}, {"i": 25, "cat": "elev1", "no": "E-101", "t": "1층 거실 입면도 A", "w": 2482, "h": 1755}, {"i": 26, "cat": "elev1", "no": "E-102", "t": "1층 거실 입면도 B", "w": 2482, "h": 1755}, {"i": 27, "cat": "elev1", "no": "E-103", "t": "1층 거실 입면도 C/D", "w": 2482, "h": 1755}, {"i": 28, "cat": "elev1", "no": "E-104", "t": "1층 키즈룸 입면도 A/B", "w": 2482, "h": 1755}, {"i": 29, "cat": "elev1", "no": "E-105", "t": "1층 키즈룸 입면도 C/D", "w": 2482, "h": 1755}, {"i": 30, "cat": "elev1", "no": "E-106", "t": "1층 침실 A 입면도", "w": 2482, "h": 1755}, {"i": 31, "cat": "elev1", "no": "E-107", "t": "1층 침실 B 입면도", "w": 2482, "h": 1755}, {"i": 32, "cat": "elev1", "no": "E-108", "t": "1층 욕실 A 입면도", "w": 2482, "h": 1755}, {"i": 33, "cat": "elev1", "no": "E-109", "t": "1층 욕실 B 입면도", "w": 2482, "h": 1755}, {"i": 34, "cat": "elev1", "no": "E-110", "t": "1층 바베큐존 입면도", "w": 2482, "h": 1755}, {"i": 35, "cat": "elev1", "no": "E-111", "t": "1층 샤워룸 입면도", "w": 2482, "h": 1755}, {"i": 36, "cat": "elev1", "no": "E-112", "t": "1층 세탁실 입면도", "w": 2482, "h": 1755}, {"i": 37, "cat": "elev2", "no": "E-201", "t": "2층 라운지 입면도 A/B", "w": 2482, "h": 1755}, {"i": 38, "cat": "elev2", "no": "E-202", "t": "2층 라운지 입면도 C/D", "w": 2482, "h": 1755}, {"i": 39, "cat": "elev2", "no": "E-203", "t": "2층 침실 A 입면도", "w": 2482, "h": 1755}, {"i": 40, "cat": "elev2", "no": "E-204", "t": "2층 침실 B 입면도", "w": 2482, "h": 1755}, {"i": 41, "cat": "elev2", "no": "E-205", "t": "2층 욕실 A 입면도", "w": 2482, "h": 1755}, {"i": 42, "cat": "elev2", "no": "E-206", "t": "2층 욕실 B 입면도", "w": 2482, "h": 1755}, {"i": 43, "cat": "fur", "no": "F-101", "t": "1층 현관 벤치 수납장", "w": 2482, "h": 1755}, {"i": 44, "cat": "fur", "no": "F-102", "t": "1층 주방 싱크대", "w": 2482, "h": 1755}, {"i": 45, "cat": "fur", "no": "F-103", "t": "1층 주방 아일랜드장", "w": 2482, "h": 1755}, {"i": 46, "cat": "fur", "no": "F-104", "t": "1층 라운지 소파", "w": 2482, "h": 1755}, {"i": 47, "cat": "fur", "no": "F-105", "t": "1층 라운지 테이블", "w": 2482, "h": 1755}, {"i": 48, "cat": "fur", "no": "F-106", "t": "1층 침실 A 침대장", "w": 2482, "h": 1755}, {"i": 49, "cat": "fur", "no": "F-107", "t": "1층 침실 B 침대장", "w": 2482, "h": 1755}, {"i": 50, "cat": "fur", "no": "F-108", "t": "1층 키즈룸 아기주방", "w": 2482, "h": 1755}, {"i": 51, "cat": "fur", "no": "F-109", "t": "1층 바베큐존 싱크대", "w": 2482, "h": 1755}, {"i": 52, "cat": "fur", "no": "F-201", "t": "2층 주방 싱크대", "w": 2482, "h": 1755}, {"i": 53, "cat": "fur", "no": "F-202", "t": "2층 냉장고장", "w": 2482, "h": 1755}, {"i": 54, "cat": "fur", "no": "F-203", "t": "2층 라운지 소파", "w": 2482, "h": 1755}, {"i": 55, "cat": "fur", "no": "F-204", "t": "2층 라운지 테이블", "w": 2482, "h": 1755}, {"i": 56, "cat": "fur", "no": "F-205", "t": "2층 침실 A 세탁기장", "w": 2482, "h": 1755}, {"i": 57, "cat": "fur", "no": "F-206", "t": "2층 침실 A 침대장", "w": 2482, "h": 1755}, {"i": 58, "cat": "fur", "no": "F-207", "t": "2층 침실 B 침대장", "w": 2482, "h": 1755}, {"i": 59, "cat": "win", "no": "W-101", "t": "1층 창호 기호도", "w": 2482, "h": 1755}, {"i": 60, "cat": "win", "no": "W-201", "t": "2층 창호 기호도", "w": 2482, "h": 1755}, {"i": 61, "cat": "win", "no": "W-001", "t": "도어·창호 리스트 1", "w": 2482, "h": 1755}, {"i": 62, "cat": "win", "no": "W-002", "t": "도어·창호 리스트 2", "w": 2482, "h": 1755}, {"i": 63, "cat": "win", "no": "W-003", "t": "도어·창호 리스트 3", "w": 2482, "h": 1755}, {"i": 64, "cat": "win", "no": "W-004", "t": "도어·창호 리스트 4", "w": 2482, "h": 1755}]</script>
-
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -583,7 +639,7 @@
     mHint.textContent = '재려는 두 지점을 차례로 톡 눌러 주세요';
     if (!on) clearMeasure();
   }
-  mBtn.addEventListener('click', () => { if (!measureOn) setHide(false); setMeasure(!measureOn); });
+  mBtn.addEventListener('click', () => { if (!measureOn) { setHide(false); setArea(null); setInfo(false); } setMeasure(!measureOn); });
 
   // ---- hide objects: tap a thing to hide it; undo / show all ----
   let hideOn = false;
@@ -658,7 +714,7 @@
   function setHide(on) {
     if (on === hideOn) return;
     hideOn = on; hBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); hBar.hidden = !on;
-    if (on) setMeasure(false);
+    if (on) { setMeasure(false); setArea(null); setInfo(false); }
     hLast = null; hRefresh();
   }
   hBtn.addEventListener('click', () => setHide(!hideOn));
@@ -686,8 +742,8 @@
   const tapState = { id: null, x: 0, y: 0, t: 0 };
   renderer.domElement.addEventListener('pointerdown', (e) => { tapState.id = e.pointerId; tapState.x = e.clientX; tapState.y = e.clientY; tapState.t = performance.now(); tapState.multi = e.isPrimary === false; });
   renderer.domElement.addEventListener('pointerup', (e) => {
-    if ((!measureOn && !hideOn) || e.pointerId !== tapState.id || tapState.multi) return;
-    if (Math.hypot(e.clientX - tapState.x, e.clientY - tapState.y) < 8 && performance.now() - tapState.t < 500) { if (hideOn) hideAt(e.clientX, e.clientY); else addPoint(e.clientX, e.clientY); }
+    if ((!measureOn && !hideOn && !infoOn && AR.mode !== 'poly') || e.pointerId !== tapState.id || tapState.multi) return;
+    if (Math.hypot(e.clientX - tapState.x, e.clientY - tapState.y) < 8 && performance.now() - tapState.t < 500) { if (AR.mode === 'poly') polyTap(e.clientX, e.clientY); else if (infoOn) infoAt(e.clientX, e.clientY); else if (hideOn) hideAt(e.clientX, e.clientY); else addPoint(e.clientX, e.clientY); }
   });
   const mProj = new THREE.Vector3();
   function updateMeasure() {
@@ -701,6 +757,475 @@
       mLabel.style.left = (r.left + (mProj.x + 1) / 2 * r.width) + 'px'; mLabel.style.top = (r.top + (1 - mProj.y) / 2 * r.height) + 'px';
     }
   }
+
+
+  // ---- area: drag a rectangle on a floor/wall, or tap corners for any shape ----
+  const AR = { mode: null, n: null, o: null, u: null, v: null, pts: [], closed: false, drag: null, hover: null, a: 0, w: 0, h: 0, per: 0 };
+  const aGroup = new THREE.Group(); aGroup.renderOrder = 998; scene.add(aGroup);
+  const aFillMat = new THREE.MeshBasicMaterial({ color: 0xff5a1f, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, clippingPlanes: [] });
+  const aLineMat = new THREE.LineBasicMaterial({ color: 0xff5a1f, depthTest: false, clippingPlanes: [] });
+  const aDashMat = new THREE.LineDashedMaterial({ color: 0xff5a1f, dashSize: 0.12, gapSize: 0.08, depthTest: false, clippingPlanes: [] });
+  const aBar = document.getElementById('abar'), aMsg = document.getElementById('amsg'), aLabel = document.getElementById('alabel');
+  const aUndo = document.getElementById('a-undo'), aClear = document.getElementById('a-clear'), aSaveBtn = document.getElementById('a-save');
+  const aBtnR = document.getElementById('area-rect'), aBtnP = document.getElementById('area-poly');
+  const aPlane = new THREE.Plane(), aTmp = new THREE.Vector3(), aNdc = new THREE.Vector2();
+  const fmt = (x) => x.toFixed(2);
+  function aRay(cx, cy) {
+    const r = renderer.domElement.getBoundingClientRect();
+    aNdc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(aNdc, camera);
+  }
+  function aHit(cx, cy) {             // first touch: the surface under the finger, with its facing direction
+    aRay(cx, cy);
+    let hits = ray.intersectObjects(pickMeshes, false).filter(h => h.object.visible && h.face);
+    if (cutOn) hits = hits.filter(h => h.point.y <= cutPlane.constant + 1e-4);
+    for (const h of hits) {             // skip faces seen edge-on (e.g. wall tops in plan view): their plane would stretch to infinity
+      const n = h.face.normal.clone().transformDirection(h.object.matrixWorld).normalize();
+      if (Math.abs(n.dot(ray.ray.direction)) < 0.3) continue;
+      if (n.dot(ray.ray.direction) > 0) n.negate();
+      return { p: h.point.clone(), n };
+    }
+    return null;
+  }
+  function aSetPlane(p, n) {          // axes: floors/ceilings follow the building grid, walls run level and plumb
+    AR.o = p.clone(); AR.n = n.clone();
+    if (Math.abs(n.y) > 0.7) { AR.n.set(0, Math.sign(n.y) || 1, 0); AR.u = new THREE.Vector3(1, 0, 0); AR.v = new THREE.Vector3(0, 0, 1); }
+    else { AR.n.y = 0; AR.n.normalize(); AR.u = new THREE.Vector3(0, 1, 0).cross(AR.n).normalize(); AR.v = new THREE.Vector3(0, 1, 0); }
+    aPlane.setFromNormalAndCoplanarPoint(AR.n, AR.o);
+  }
+  function aOnPlane(cx, cy) {         // later points: where the finger meets that same flat surface
+    aRay(cx, cy);
+    const q = ray.ray.intersectPlane(aPlane, new THREE.Vector3());
+    if (!q || q.distanceTo(camera.position) > 300) return null;
+    q.sub(AR.o); return [q.dot(AR.u), q.dot(AR.v)];
+  }
+  const to3 = (xy, lift) => AR.o.clone().addScaledVector(AR.u, xy[0]).addScaledVector(AR.v, xy[1]).addScaledVector(AR.n, lift || 0.004);
+  function aClearDraw() { while (aGroup.children.length) { const c = aGroup.children.pop(); c.geometry.dispose(); } }
+  function aDraw(poly, closed, extra) {
+    aClearDraw();
+    if (poly.length >= 3 && closed !== false) {
+      let tri; try { tri = THREE.ShapeUtils.triangulateShape(poly.map(p => new THREE.Vector2(p[0], p[1])), []); } catch (e) { tri = []; }
+      const pos = []; tri.forEach(t => t.forEach(i => { const q = to3(poly[i]); pos.push(q.x, q.y, q.z); }));
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      const m = new THREE.Mesh(g, aFillMat); m.renderOrder = 998; aGroup.add(m);
+    }
+    if (poly.length >= 2) {
+      const pts = poly.map(p => to3(p, 0.006)); if (closed) pts.push(pts[0]);
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), aLineMat); l.renderOrder = 999; aGroup.add(l);
+    }
+    poly.forEach((p, i) => {
+      const d = new THREE.Mesh(new THREE.SphereGeometry(i === 0 && AR.mode === 'poly' && !AR.closed ? 1.6 : 1, 12, 8), mMat);
+      d.position.copy(to3(p, 0.006)); d.renderOrder = 999; aGroup.add(d);
+    });
+    if (extra) {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(extra.map(p => to3(p, 0.006))), aDashMat);
+      l.computeLineDistances(); l.renderOrder = 999; aGroup.add(l);
+    }
+    touch(300);
+  }
+  function shoelace(poly) { let s = 0; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; }
+  function perim(poly, closed) { let s = 0; for (let i = 0; i < poly.length - (closed ? 0 : 1); i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; s += Math.hypot(a[0] - b[0], a[1] - b[1]); } return s; }
+  function aShowLabel(big, small) {
+    aLabel.textContent = '';
+    const b = document.createElement('span'); b.textContent = big;
+    const s = document.createElement('small'); s.textContent = small;
+    aLabel.append(b, s); aLabel.hidden = false;
+  }
+  function aCentroid(poly) { let x = 0, y = 0; poly.forEach(p => { x += p[0]; y += p[1]; }); return [x / poly.length, y / poly.length]; }
+  function aReset() {
+    AR.pts = []; AR.closed = false; AR.drag = null; AR.o = null; AR.hover = null; aClearDraw(); aLabel.hidden = true; aRefresh();
+  }
+  function aRefresh() {
+    const isP = AR.mode === 'poly';
+    aUndo.hidden = !isP; aUndo.disabled = !AR.pts.length;
+    aSaveBtn.hidden = !(AR.closed && AR.pts.length >= 3 && !AR.drag);
+    aClear.disabled = !AR.o;
+    if (AR.mode === 'rect') aMsg.textContent = AR.o ? '다시 끌면 새로 잽니다' : '바닥이나 벽 위를 눌러 네모로 끌어 주세요';
+    else if (isP) aMsg.textContent = AR.closed ? '다 됐어요 · 새로 그리기로 다시 잴 수 있어요' : !AR.pts.length ? '재려는 면의 모서리를 차례로 눌러 주세요'
+      : AR.pts.length < 3 ? '다음 모서리를 눌러 주세요' : '계속 누르거나, 첫 점(큰 점)을 누르면 닫혀요';
+  }
+  function setArea(mode) {
+    if (mode === AR.mode) mode = null;
+    if (mode) { if (measureOn) setMeasure(false); setHide(false); setInfo(false); }
+    AR.mode = mode;
+    aBtnR.setAttribute('aria-pressed', mode === 'rect' ? 'true' : 'false');
+    aBtnP.setAttribute('aria-pressed', mode === 'poly' ? 'true' : 'false');
+    aBar.hidden = !mode; aReset(); sGroup.visible = !!mode; sLabels.hidden = !mode; touch(200);
+    document.getElementById('hint').textContent = mode === 'rect' ? '한 손가락 끌기 = 면적 · 두 손가락 = 화면 이동'
+      : lookMode ? '한 손가락 둘러보기 · 두 손가락 앞뒤 이동' : '한 손가락 회전 · 두 손가락 확대·이동';
+  }
+  aBtnR.addEventListener('click', () => setArea('rect'));
+  aBtnP.addEventListener('click', () => setArea('poly'));
+  document.getElementById('a-done').addEventListener('click', () => setArea(null));
+  aClear.addEventListener('click', aReset);
+  aUndo.addEventListener('click', () => {
+    if (AR.closed) AR.closed = false; else AR.pts.pop();
+    if (!AR.pts.length) { aReset(); return; }
+    aPolyShow(); aRefresh();
+  });
+  // rectangle: one-finger / left-button drag draws; other fingers and buttons still move the view
+  let aTouches = 0;
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') aTouches++;
+    if (AR.mode !== 'rect' || dwgMode) return;
+    if (e.button !== 0 || (e.pointerType === 'touch' && aTouches > 1)) { if (AR.drag) { AR.drag = null; } return; }
+    const h = aHit(e.clientX, e.clientY);
+    if (!h) { aMsg.textContent = '그 지점은 잡히지 않아요. 바닥이나 벽 위에서 끌어 주세요'; return; }
+    e.stopPropagation(); e.preventDefault();
+    aSetPlane(h.p, h.n); AR.drag = { id: e.pointerId, a: [0, 0], b: [0, 0] };
+    try { stage.setPointerCapture(e.pointerId); } catch (er) {}
+  }, true);
+  stage.addEventListener('pointermove', (e) => {
+    if (!AR.drag || e.pointerId !== AR.drag.id) return;
+    e.stopPropagation();
+    const q = aOnPlane(e.clientX, e.clientY); if (!q) return;
+    AR.drag.b = q; aRectShow();
+  }, true);
+  const aEnd = (e) => {
+    if (e.pointerType === 'touch') aTouches = Math.max(0, aTouches - 1);
+    if (!AR.drag || e.pointerId !== AR.drag.id) return;
+    e.stopPropagation();
+    const d = AR.drag; AR.drag = null;
+    if (Math.abs(d.b[0] - d.a[0]) < 0.02 || Math.abs(d.b[1] - d.a[1]) < 0.02) { aReset(); return; }
+    aRefresh();
+  };
+  stage.addEventListener('pointerup', aEnd, true); stage.addEventListener('pointercancel', aEnd, true);
+  function aRectShow() {
+    const a = AR.drag.a, b = AR.drag.b;
+    const poly = [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]];
+    AR.pts = poly; AR.closed = true; aDraw(poly, true);
+    const w = Math.abs(b[0] - a[0]), h = Math.abs(b[1] - a[1]);
+    const floor = Math.abs(AR.n.y) > 0.5;
+    aShowLabel(fmt(w * h) + ' ㎡', (floor ? '가로 ' : '폭 ') + fmt(w) + ' × ' + (floor ? '세로 ' : '높이 ') + fmt(h) + ' m');
+  }
+  // polygon: taps add corners on the first surface's plane; tap the first corner (or 3+ points and 끝) to close
+  function aPolyShow() {
+    const p = AR.pts, extra = (!AR.closed && AR.hover && p.length) ? [p[p.length - 1], AR.hover].concat(p.length >= 2 ? [p[0]] : []) : null;
+    aDraw(p, AR.closed ? true : p.length >= 3 ? true : false, extra);
+    if (p.length >= 3) {
+      const poly = AR.closed ? p : p;
+      aShowLabel(fmt(shoelace(poly)) + ' ㎡', '둘레 ' + fmt(perim(poly, true)) + ' m · 점 ' + p.length + '개' + (AR.closed ? '' : ' (그리는 중)'));
+    } else if (p.length === 2) aShowLabel(fmt(perim(p, false)) + ' m', '한 점 더 찍으면 면적이 나와요');
+    else aLabel.hidden = true;
+  }
+  function polyTap(cx, cy) {
+    if (AR.closed) aReset();
+    if (!AR.pts.length) {
+      const h = aHit(cx, cy);
+      if (!h) { aMsg.textContent = '그 지점은 잡히지 않아요. 바닥이나 벽을 눌러 주세요'; return; }
+      aSetPlane(h.p, h.n); AR.pts.push([0, 0]);
+    } else {
+      const q = aOnPlane(cx, cy); if (!q) return;
+      const f = AR.pts[0], s = to3(f).project(camera), r = renderer.domElement.getBoundingClientRect();
+      const fx = r.left + (s.x + 1) / 2 * r.width, fy = r.top + (1 - s.y) / 2 * r.height;
+      if (AR.pts.length >= 3 && Math.hypot(cx - fx, cy - fy) < 22) AR.closed = true;
+      else AR.pts.push(q);
+    }
+    AR.hover = null; aPolyShow(); aRefresh();
+  }
+  stage.addEventListener('pointermove', (e) => {
+    if (AR.mode !== 'poly' || AR.closed || !AR.pts.length || e.pointerType !== 'mouse' || e.buttons) return;
+    const q = aOnPlane(e.clientX, e.clientY); if (!q) return;
+    AR.hover = q; aPolyShow();
+  });
+  // ---- saved areas: keep several measurements with a name, add or subtract them, see the total ----
+  const sGroup = new THREE.Group(); sGroup.visible = false; scene.add(sGroup);
+  const sFill = new THREE.MeshBasicMaterial({ color: 0x2b7bd6, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, clippingPlanes: [] });
+  const sFillNeg = new THREE.MeshBasicMaterial({ color: 0x5c6670, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10, clippingPlanes: [] });
+  const sLine = new THREE.LineBasicMaterial({ color: 0x2b7bd6, depthTest: false, clippingPlanes: [] });
+  const aList = document.getElementById('alist'), sLabels = document.getElementById('slabels');
+  let SAVED = [];
+  try { SAVED = JSON.parse(localStorage.getItem('kids3d-areas') || '[]'); if (!Array.isArray(SAVED)) SAVED = []; } catch (e) { SAVED = []; }
+  function sStore() { try { localStorage.setItem('kids3d-areas', JSON.stringify(SAVED)); } catch (e) {} }
+  const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+  function s3(it, xy, lift) { return V3(it.o).addScaledVector(V3(it.u), xy[0]).addScaledVector(V3(it.v), xy[1]).addScaledVector(V3(it.n), lift); }
+  function sDraw() {
+    while (sGroup.children.length) { const c = sGroup.children.pop(); c.geometry.dispose(); }
+    sLabels.textContent = '';
+    SAVED.forEach((it) => {
+      let tri; try { tri = THREE.ShapeUtils.triangulateShape(it.pts.map(p => new THREE.Vector2(p[0], p[1])), []); } catch (e) { tri = []; }
+      const pos = []; tri.forEach(t => t.forEach(i => { const q = s3(it, it.pts[i], it.sign < 0 ? 0.007 : 0.005); pos.push(q.x, q.y, q.z); }));
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      const m = new THREE.Mesh(g, it.sign < 0 ? sFillNeg : sFill); m.renderOrder = 997; sGroup.add(m);
+      const lp = it.pts.map(p => s3(it, p, 0.008)); lp.push(lp[0]);
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(lp), sLine); l.renderOrder = 999; sGroup.add(l);
+      const el = document.createElement('div'); el.className = 'mlabel slabel' + (it.sign < 0 ? ' neg' : '');
+      el.textContent = (it.sign < 0 ? '− ' : '') + it.name + ' ' + fmt(it.a) + '㎡'; sLabels.appendChild(el); it._el = el;
+    });
+    touch(300);
+  }
+  function sRender() {
+    aList.textContent = '';
+    if (!SAVED.length) { aList.hidden = true; return; }
+    aList.hidden = false;
+    SAVED.forEach((it, i) => {
+      const row = document.createElement('div'); row.className = 'arow';
+      const nm = document.createElement('input'); nm.type = 'text'; nm.value = it.name; nm.id = 'aname-' + i; nm.setAttribute('aria-label', '이름');
+      nm.addEventListener('change', () => { it.name = nm.value.trim() || ('면적 ' + (i + 1)); sStore(); sDraw(); });
+      const sg = document.createElement('button'); sg.type = 'button'; sg.className = 'chip sg' + (it.sign < 0 ? ' neg' : '');
+      sg.textContent = it.sign < 0 ? '빼기' : '더하기'; sg.title = '합계에 더할지 뺄지 (창문·문은 빼기)';
+      sg.addEventListener('click', () => { it.sign = -it.sign; sStore(); sDraw(); sRender(); });
+      const v = document.createElement('b'); v.textContent = fmt(it.a) + ' ㎡';
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'chip'; del.textContent = '✕'; del.setAttribute('aria-label', '지우기');
+      del.addEventListener('click', () => { SAVED.splice(i, 1); sStore(); sDraw(); sRender(); });
+      row.append(nm, v, sg, del); aList.appendChild(row);
+    });
+    const tot = SAVED.reduce((s, it) => s + it.sign * it.a, 0);
+    const t = document.createElement('div'); t.className = 'atot';
+    const tb = document.createElement('b'); tb.textContent = '합계 ' + fmt(tot) + ' ㎡';
+    const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'chip'; clr.textContent = '목록 비우기';
+    let armed = false;
+    clr.addEventListener('click', () => { if (!armed) { armed = true; clr.textContent = '한 번 더 누르면 비워요'; return; } SAVED = []; sStore(); sDraw(); sRender(); });
+    t.append(tb, clr); aList.appendChild(t);
+  }
+  aSaveBtn.addEventListener('click', () => {
+    if (!(AR.closed && AR.pts.length >= 3)) return;
+    const part = Math.abs(AR.n.y) > 0.5 ? (AR.n.y > 0 ? '바닥' : '천장') : '벽';
+    const rm = roomAt(AR.o);
+    const it = { name: (rm ? rm.room + ' ' : '') + part + ' ' + (SAVED.length + 1), sign: 1, a: shoelace(AR.pts),
+      o: AR.o.toArray(), u: AR.u.toArray(), v: AR.v.toArray(), n: AR.n.toArray(), pts: AR.pts.map(p => [p[0], p[1]]) };
+    SAVED.push(it); sStore(); sDraw(); sRender(); aReset();
+    aMsg.textContent = '목록에 담았어요 · 계속 재면 더 담을 수 있어요';
+  });
+  sDraw(); sRender();
+  function updateArea() {
+    if (!AR.mode) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    const P = (v) => { const c = v.clone().project(camera); return [r.left + (c.x + 1) / 2 * r.width, r.top + (1 - c.y) / 2 * r.height, c.z < 1]; };
+    SAVED.forEach((it) => {
+      if (!it._el) return;
+      const c = P(s3(it, aCentroid(it.pts), 0.01));
+      it._el.style.visibility = c[2] && !(cutOn && it.o[1] > cutPlane.constant + 0.05) ? 'visible' : 'hidden';
+      it._el.style.left = c[0] + 'px'; it._el.style.top = c[1] + 'px';
+    });
+    if (!AR.o) return;
+    const k = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / r.height * 5;
+    aGroup.children.forEach((o) => { if (o.isMesh && o.geometry.type === 'SphereGeometry') o.scale.setScalar(Math.max(0.01, camera.position.distanceTo(o.position) * k)); });
+    if (aLabel.hidden || AR.pts.length < 2) return;
+    const c = P(to3(AR.pts.length >= 3 ? aCentroid(AR.pts) : [(AR.pts[0][0] + AR.pts[1][0]) / 2, (AR.pts[0][1] + AR.pts[1][1]) / 2]));
+    aLabel.style.visibility = c[2] ? 'visible' : 'hidden';
+    aLabel.style.left = c[0] + 'px'; aLabel.style.top = c[1] + 'px';
+  }
+
+  // ---- site data: rooms (from the quantity takeoff), finish schedule, equipment positions (CCTV · Wi-Fi · projector layout) ----
+  const EX = JSON.parse(document.getElementById('extra').textContent);
+  const EXG = [];                                   // room grids (100 mm), filled once decoded
+  (async () => {
+    for (const F of EX.floors) {
+      try {
+        const bin = atob(F.grid), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const buf = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+        EXG.push(new Uint8Array(buf));
+      } catch (e) { EXG.push(null); }
+    }
+  })();
+  const OUTDOOR = new Set(EX.rooms.filter(r => r.out).map(r => EX.floors[r.f].name + '|' + r.name));
+  function roomAt(p) {                              // world point -> { floor, room } using the CAD room map
+    const fi = p.y < 5.25 ? 0 : 1, F = EX.floors[fi], g = EXG[fi];
+    if (!F || !g) return null;
+    const Xc = F.x0 + 1000 * p.z, Yc = F.y0 + 1000 * p.x;
+    const c = Math.floor((Xc - F.cx0) / F.cell), r = Math.floor((F.cy1 - Yc) / F.cell);
+    if (c < 0 || r < 0 || c >= F.W || r >= F.H) return { floor: F.name, room: '' };
+    let v = g[r * F.W + c];
+    if (!v) for (let d = 1; d <= 3 && !v; d++) for (let dr = -d; dr <= d && !v; dr++) for (let dc = -d; dc <= d && !v; dc++) {
+      const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < F.H && cc < F.W) v = g[rr * F.W + cc];
+    }
+    return { floor: F.name, room: v ? F.names[v - 1] : '' };
+  }
+  function codeFor(mat, part, floor, room) {        // same rules as the quantity workbook
+    const out = OUTDOOR.has(floor + '|' + room);
+    if (mat === 'dark_stone') return out ? ['ST-04', '추정'] : ['TL-06', '높음'];
+    if (mat === 'BLACK_WOOD' && part !== '바닥') return (floor === '2층' && !out) ? ['SH-03', '추정'] : ['WD-02', '추정'];
+    if (mat === 'material_46' && part === '벽' && room === '욕실 A') return ['TL-04', '추정'];
+    if (mat === '조명' && part === '천장') return room.indexOf('라운지') === 0 ? ['OT-02', '추정'] : ['PT-05', '추정'];
+    if (mat === 'material_19' && part === '바닥') return ['ST-02', '추정'];
+    return EX.map[mat + '|' + part] || EX.map[mat + '|*'] || null;
+  }
+
+  // ---- 자재 보기: tap a surface to see its finish ----
+  let infoOn = false;
+  const iBtn = document.getElementById('info'), iLabel = document.getElementById('ilabel');
+  let iPt = null;
+  function setInfo(on) {
+    infoOn = on; iBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on) { setMeasure(false); setHide(false); setArea(null); mHint.hidden = false; mHint.textContent = '자재를 알고 싶은 벽·바닥·가구를 톡 눌러 주세요'; }
+    else { if (!measureOn) mHint.hidden = true; iLabel.hidden = true; iPt = null; }
+  }
+  iBtn.addEventListener('click', () => setInfo(!infoOn));
+  function infoAt(cx, cy) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera({ x: ((cx - r.left) / r.width) * 2 - 1, y: -((cy - r.top) / r.height) * 2 + 1 }, camera);
+    let hits = ray.intersectObjects(pickMeshes, false).filter(h => h.object.visible && h.face);
+    if (cutOn) hits = hits.filter(h => h.point.y <= cutPlane.constant + 1e-4);
+    if (!hits.length) { iLabel.hidden = true; mHint.textContent = '그 지점은 잡히지 않아요'; return; }
+    const h = hits[0], mat = (h.object.material && h.object.material.name) || '';
+    const n = h.face.normal.clone().transformDirection(h.object.matrixWorld).normalize();
+    const part = n.y > 0.7 ? '바닥' : n.y < -0.7 ? '천장' : '벽';
+    const rm = roomAt(h.point) || { floor: '', room: '' };
+    const cf = codeFor(mat, part, rm.floor, rm.room);
+    const sp = cf && EX.sched[cf[0]];
+    iLabel.textContent = '';
+    const b = document.createElement('span'), s1 = document.createElement('small'), s2 = document.createElement('small');
+    if (sp) {
+      b.textContent = cf[0] + ' ' + sp[0];
+      s1.textContent = [sp[1], sp[2], sp[4]].filter(x => x && x !== '-' && x !== 'None').join(' · ') || '도면 자재표';
+      s2.textContent = (rm.floor + ' ' + (rm.room || '') + ' ' + part).trim() + (cf[1] === '높음' ? '' : ' · 추정');
+    } else {
+      b.textContent = EX.special[mat] || '도면 자재 연결 없음';
+      s1.textContent = '모델 재질: ' + mat;
+      s2.textContent = (rm.floor + ' ' + (rm.room || '') + ' ' + part).trim();
+    }
+    iLabel.append(b, s1, s2); iLabel.hidden = false; iPt = h.point.clone();
+    mHint.textContent = '다른 곳을 누르면 바뀌어요 · 자재표(도면) 기준, 추정은 확인 필요';
+  }
+
+  // ---- 방 면적: room names with floor area from the drawings ----
+  let roomsOn = false;
+  const rBtn = document.getElementById('rooms'), rBox = document.getElementById('rlabels');
+  const rEls = EX.rooms.map((r) => {
+    const el = document.createElement('div'); el.className = 'rlabel' + (r.out ? ' out' : '');
+    const b = document.createElement('b'); b.textContent = r.name;
+    const s = document.createElement('span'); s.textContent = r.a.toFixed(2) + ' ㎡';
+    el.append(b, s); rBox.appendChild(el); return el;
+  });
+  function setRooms(on) { roomsOn = on; rBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); rBox.hidden = !on; touch(200); }
+  rBtn.addEventListener('click', () => setRooms(!roomsOn));
+
+  // ---- 설비 보기: CCTV, Wi-Fi, network box, monitors, projectors and screens ----
+  let eqOn = false;
+  const eBtn = document.getElementById('equip'), eBox = document.getElementById('elabels'), eCard = document.getElementById('ecard');
+  const eGroup = new THREE.Group(); eGroup.visible = false; scene.add(eGroup);
+  const KC = { cam: 0xd81b60, net: 0x00897b, scr: 0x1e55c8, kt: 0x55606e };
+  const KN = { cam: '카메라', net: '네트워크', scr: '화면·빔', kt: 'KT' };
+  const eDots = [];
+  EX.equip.forEach((d) => {
+    const col = KC[d.k] || 0x333333, P = new THREE.Vector3(d.p[0], d.p[1], d.p[2]);
+    const dm = new THREE.MeshBasicMaterial({ color: col, depthTest: false, clippingPlanes: [] });
+    if (!d.scr) { const s = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), dm); s.position.copy(P); s.renderOrder = 999; s.userData.f = P.y < 5.25 ? 0 : 1; eGroup.add(s); eDots.push(s); }
+    if (d.cam) {                       // view cone: horizontal angle a, lens field f, tilted down 25°, 5 m long
+      const L = 5, tilt = THREE.MathUtils.degToRad(25), hf = THREE.MathUtils.degToRad(d.cam.f / 2), vf = hf * 0.6;
+      const a = THREE.MathUtils.degToRad(d.cam.a), fwd = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
+      const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+      const dir = (h, v) => fwd.clone().applyAxisAngle(right, -(tilt + v)).applyAxisAngle(new THREE.Vector3(0, 1, 0), h).multiplyScalar(L).add(P);
+      const c = [dir(-hf, -vf), dir(hf, -vf), dir(hf, vf), dir(-hf, vf)];
+      const pos = []; [[0, 1], [1, 2], [2, 3], [3, 0]].forEach(([i, j]) => pos.push(P.x, P.y, P.z, c[i].x, c[i].y, c[i].z, c[j].x, c[j].y, c[j].z));
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      eGroup.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false, clippingPlanes: [] })));
+      const lp = []; c.forEach(q => lp.push(P, q)); for (let i = 0; i < 4; i++) lp.push(c[i], c[(i + 1) % 4]);
+      eGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lp), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.7, clippingPlanes: [] })));
+    }
+    if (d.scr) {                       // screen panel facing the seats, black frame
+      const w = d.scr[0], h = d.scr[1], nrm = new THREE.Vector3(d.scr[2], d.scr[3], d.scr[4]);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0xf4f6f8, side: THREE.DoubleSide, clippingPlanes: [] }));
+      m.position.copy(P); m.lookAt(P.clone().add(nrm)); eGroup.add(m);
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.08, h + 0.08), new THREE.MeshBasicMaterial({ color: 0x111111, side: THREE.DoubleSide, clippingPlanes: [] }));
+      f.position.copy(P).addScaledVector(nrm, -0.005); f.lookAt(P.clone().add(nrm)); eGroup.add(f);
+      d._corners = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([x, y]) => new THREE.Vector3(x, y, 0.01).applyMatrix4(m.matrix));
+    }
+  });
+  EX.equip.forEach((d) => {           // projector light: thin lines to the screen corners
+    if (!d.beam) return; const s = EX.equip.find(x => x.id === d.beam); if (!s || !s._corners) return;
+    const P = new THREE.Vector3(d.p[0], d.p[1], d.p[2]), lp = []; s._corners.forEach(q => lp.push(P, q));
+    eGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lp), new THREE.LineBasicMaterial({ color: 0xf2b705, transparent: true, opacity: 0.8, clippingPlanes: [] })));
+  });
+  const eEls = EX.equip.map((d) => {
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'elabel k-' + d.k;
+    el.textContent = d.t + (d.s ? ' · ' + d.s : '') + (d.g ? ' (임시 위치)' : '');
+    el.addEventListener('click', (ev) => { ev.stopPropagation(); showCard(d); });
+    eBox.appendChild(el); return el;
+  });
+  function showCard(d) {
+    eCard.textContent = '';
+    const h = document.createElement('b'); h.textContent = d.t;
+    const s = document.createElement('span'); s.textContent = (KN[d.k] || '') + (d.s ? ' · ' + d.s : '') + (d.g ? ' · 임시 위치' : '');
+    const p = document.createElement('p'); p.textContent = d.d || '';
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.textContent = '닫기';
+    c.addEventListener('click', () => { eCard.hidden = true; });
+    eCard.append(h, s, p, c); eCard.hidden = false;
+  }
+  function setEquip(on) { eqOn = on; eBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); eGroup.visible = on; eBox.hidden = !on; if (!on) eCard.hidden = true; touch(300); }
+  eBtn.addEventListener('click', () => setEquip(!eqOn));
+
+  // ---- overlay labels follow the 3D view ----
+  const vP = new THREE.Vector3();
+  function place(el, x, y, z, hideAbove) {
+    vP.set(x, y, z).project(camera);
+    const r = renderer.domElement.getBoundingClientRect();
+    const vis = vP.z < 1 && vP.x > -1.1 && vP.x < 1.1 && vP.y > -1.1 && vP.y < 1.1 && !(cutOn && hideAbove);
+    el.style.visibility = vis ? 'visible' : 'hidden';
+    if (vis) { el.style.left = (r.left + (vP.x + 1) / 2 * r.width) + 'px'; el.style.top = (r.top + (1 - vP.y) / 2 * r.height) + 'px'; }
+  }
+  function declutter(els) {          // labels that would sit on top of another one wait until you zoom in (their dot stays)
+    const taken = [];
+    els.forEach((el) => {
+      if (el.style.visibility === 'hidden') return;
+      const w = el.offsetWidth, h = el.offsetHeight, x = parseFloat(el.style.left) - w / 2, y = parseFloat(el.style.top) - h * 1.5;
+      if (taken.some(t => x < t[2] && x + w > t[0] && y < t[3] && y + h > t[1])) { el.style.visibility = 'hidden'; return; }
+      taken.push([x - 2, y - 2, x + w + 2, y + h + 2]);
+    });
+  }
+  function updateExtra() {
+    if (roomsOn) {
+      const cf = cutOn ? (cutPlane.constant < 5.25 ? 0 : 1) : -1;
+      EX.rooms.forEach((rm, i) => { if (cf >= 0 && rm.f !== cf) { rEls[i].style.visibility = 'hidden'; return; } place(rEls[i], rm.p[0], rm.p[1], rm.p[2], rm.p[1] > cutPlane.constant); });
+      declutter(rEls.filter(e => e.style.visibility !== 'hidden'));
+    }
+    if (eqOn) {
+      const r = renderer.domElement.getBoundingClientRect(), k = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / r.height * 5;
+      const cf0 = cutOn ? (cutPlane.constant < 5.25 ? 0 : 1) : -1;
+      eDots.forEach((o) => { o.visible = cf0 < 0 || o.userData.f === cf0; o.scale.setScalar(Math.max(0.01, camera.position.distanceTo(o.position) * k * 1.2)); });
+      const cf = cutOn ? (cutPlane.constant < 5.25 ? 0 : 1) : -1;
+      EX.equip.forEach((d, i) => place(eEls[i], d.p[0], d.p[1], d.p[2], d.p[1] > cutPlane.constant + 0.3 || (cf >= 0 && (d.p[1] < 5.25 ? 0 : 1) !== cf)));
+      declutter(eEls);
+    }
+    if (iPt && !iLabel.hidden) place(iLabel, iPt.x, iPt.y, iPt.z, false);
+  }
+
+  // ---- 화면 저장: the current view with its labels as one picture ----
+  const shot = document.getElementById('shot'), shotImg = document.getElementById('shot-img'), shotDl = document.getElementById('shot-dl');
+  let shotBlob = null, shotName = '', dlApi = null;
+  try { if (window.claude && claude.use) claude.use('downloads').then((d) => { dlApi = d; }).catch(() => {}); } catch (e) {}
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  document.getElementById('snap').addEventListener('click', () => {
+    controls.update(); updateMeasure(); updateArea(); updateExtra();
+    renderer.render(scene, camera); renderAO();
+    const src = renderer.domElement, W = src.width, H = src.height, k = W / src.clientWidth;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    g.fillStyle = getComputedStyle(document.body).backgroundColor || '#e9eef0'; g.fillRect(0, 0, W, H);
+    g.drawImage(src, 0, 0);
+    const cr = src.getBoundingClientRect();
+    document.querySelectorAll('.mlabel, .rlabel, .elabel').forEach((el) => {
+      if (el.hidden || el.closest('[hidden]') || getComputedStyle(el).visibility === 'hidden') return;
+      const b = el.getBoundingClientRect(); if (!b.width) return;
+      const cs = getComputedStyle(el);
+      const x = (b.left - cr.left) * k, y = (b.top - cr.top) * k, w = b.width * k, h = b.height * k;
+      g.fillStyle = cs.backgroundColor; rr(g, x, y, w, h, 6 * k); g.fill();
+      g.fillStyle = cs.color; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const lines = []; el.childNodes.forEach(n => { const t = (n.textContent || '').trim(); if (t) lines.push([t, n.nodeName === 'SMALL' || n.nodeName === 'SPAN' && el.classList.contains('rlabel') ? 0.85 : 1]); });
+      if (!lines.length) lines.push([el.textContent.trim(), 1]);
+      const fs = parseFloat(cs.fontSize) * k, lh = h / lines.length;
+      lines.forEach(([t, s], i) => { g.font = (s < 1 ? '400 ' : '700 ') + (fs * s) + 'px ' + cs.fontFamily; g.fillText(t, x + w / 2, y + lh * (i + 0.5)); });
+    });
+    g.font = '400 ' + 12 * k + 'px ' + getComputedStyle(document.body).fontFamily; g.fillStyle = 'rgba(0,0,0,0.55)'; g.textAlign = 'right'; g.textBaseline = 'bottom';
+    const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
+    g.fillText('거복 키즈풀빌라 경주 · ' + d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' · 모델 기준, 실측 아님', W - 10 * k, H - 8 * k);
+    cv.toBlob((b) => {
+      if (!b) return; shotBlob = b; shotImg.src = URL.createObjectURL(b);
+      shotName = '키즈풀빌라_화면_' + p2(d.getMonth() + 1) + p2(d.getDate()) + '_' + p2(d.getHours()) + p2(d.getMinutes()) + '.png';
+      shotDl.textContent = '내려받기'; shotDl.disabled = false; shot.hidden = false;
+    }, 'image/png');
+  });
+  shotDl.addEventListener('click', async () => {
+    if (!shotBlob) return;
+    if (dlApi) {
+      shotDl.disabled = true;
+      try { await dlApi.save({ filename: shotName, data: shotBlob }); shotDl.textContent = '저장했어요'; }
+      catch (e) { shotDl.disabled = false; shotDl.textContent = e && e.code === 'declined' ? '내려받기' : '여기서는 저장이 안 돼요 · 사진을 길게 눌러 저장'; }
+      return;
+    }
+    const a = document.createElement('a'); a.href = shotImg.src; a.download = shotName; document.body.appendChild(a); a.click(); a.remove();
+  });
+  document.getElementById('shot-close').addEventListener('click', () => { shot.hidden = true; });
 
   // ---- drawings mode ----
   (function () {
@@ -805,7 +1330,8 @@
       el('mode-3d').setAttribute('aria-pressed', d ? 'false' : 'true'); el('mode-dwg').setAttribute('aria-pressed', d ? 'true' : 'false');
       dwg.hidden = !d; el('speed').hidden = d; el('reset').hidden = d; document.querySelector('.rail').hidden = d; stage.hidden = d;
       document.querySelector('.title').hidden = d;
-      if (d) { mLabel.hidden = true; mHint.hidden = true; if (!cur) open(byNo['I-101']); else fit(); }
+      document.querySelectorAll('.ovl').forEach(o => { o.style.display = d ? 'none' : ''; }); eCard.hidden = true;
+      if (d) { setArea(null); setInfo(false); mLabel.hidden = true; mHint.hidden = true; if (!cur) open(byNo['I-101']); else fit(); }
       else { mHint.hidden = !measureOn; mLabel.hidden = mPts.length < 2; }
     }
     el('mode-3d').addEventListener('click', () => setMode('3d'));
@@ -995,11 +1521,12 @@
       camera.fov = fovAnim.f0 + (fovAnim.f1 - fovAnim.f0) * (1 - Math.pow(1 - k, 3)); camera.updateProjectionMatrix();
       if (k >= 1) fovAnim = null;
     }
-    if (!dwgMode) { controls.update(); if (nightOn) refreshLights(false); updateMeasure(); frame(now); }
+    if (!dwgMode) { controls.update(); if (nightOn) refreshLights(false); updateMeasure(); updateArea(); updateExtra(); frame(now); }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 })();
 </script>
+
 
 </body></html>
