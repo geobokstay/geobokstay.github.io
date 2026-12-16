@@ -188,6 +188,8 @@ h1 .ov{font-weight:400;color:var(--sub);font-size:.7em;margin-left:4px}
 .w7 button{background:var(--soft)}
 li.d,li.m,li.h{box-shadow:none!important;background:var(--bg)}
 .sum{display:none}
+.dd.ing{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 22%,transparent),color-mix(in srgb,var(--acc) 8%,transparent));color:var(--acc);font-size:13px}
+.cal .t.rng{border-radius:2px}
 /* 추가 탭 */
 form.add{display:grid;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 150px}
@@ -277,7 +279,8 @@ li.h .tt{color:var(--sub);text-decoration:line-through;font-weight:400}
       <label class="f">할 일<input id="f-title" placeholder="예) 동성로 침구 발주" maxlength="200"></label>
       <div class="row">
         <label class="f">구분<select id="f-cat"></select></label>
-        <label class="f">기한<input id="f-due" type="date"></label>
+        <label class="f">기한 · 끝날<input id="f-due" type="date"></label>
+        <label class="f">시작일 <small style="font-weight:400">(기간 일정만 · 예: 방문 12/18~12/19)</small><input id="f-start" type="date"></label>
       </div>
       <div class="quick" id="quick">
         <button type="button" data-d="0">오늘</button><button type="button" data-d="1">내일</button><button type="button" data-d="3">3일 뒤</button><button type="button" data-d="7">일주일 뒤</button><button type="button" data-d="eow">이번 주 일요일</button><button type="button" data-d="">기한 없음</button>
@@ -340,6 +343,13 @@ const toSunday=()=>{const g=new Date().getDay();return g===0?0:7-g};
 const WD='일월화수목금토';
 const fmtD=s=>{const d=parse(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
 const dday=n=>n===0?'D-DAY':n>0?`D-${n}`:`D+${-n}`;
+// 기간 일정(시작일~끝날) 지원: 시작 전엔 시작일 기준 D-day, 기간 중엔 D-DAY(진행 중), 끝난 뒤엔 끝날 기준 D+
+const TD=()=>ymd(new Date());
+const kd=t=>t.start&&t.due&&t.start>TD()?t.start:t.due;
+const dn=t=>{ if(!t.due) return null; const T=TD(); if(t.start&&t.start<=T&&T<=t.due) return 0; return diff(kd(t)); };
+const onDay=(t,k)=>t.start&&t.due?(k>=t.start&&k<=t.due):t.due===k;
+const ing=t=>!!(t.start&&t.due&&t.start<=TD()&&TD()<=t.due);
+const fmtR=t=>t.start&&t.due&&t.start!==t.due?`${fmtD(t.start)}~${fmtD(t.due)}`:fmtD(t.due);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 
@@ -377,11 +387,11 @@ function render(){
   const open=tasks.filter(t=>!t.done), done=tasks.filter(t=>t.done);
   const allCats=[...cats, ...[...new Set(open.map(t=>t.cat))].filter(c=>c&&!cats.includes(c))];
   if(filter!=='전체'&&!allCats.includes(filter)) filter='전체';
-  const byDue=(a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:(a.created||0)-(b.created||0);
+  const byDue=(a,b)=>(kd(a)||'9999')<(kd(b)||'9999')?-1:(kd(a)||'9999')>(kd(b)||'9999')?1:(a.created||0)-(b.created||0);
   const wk=toSunday();
   // 대시보드
   if(tab==='dash'){
-    const late=open.filter(t=>t.due&&diff(t.due)<=0).length, week=open.filter(t=>t.due&&diff(t.due)>0&&diff(t.due)<=wk).length;
+    const late=open.filter(t=>t.due&&dn(t)<=0).length, week=open.filter(t=>t.due&&dn(t)>0&&dn(t)<=wk).length;
     const now=new Date(), mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)).getTime();
     const doneWeek=done.filter(t=>(t.doneAt||0)>=mon).length, rate=doneWeek+late+week?Math.round(doneWeek/(doneWeek+late+week)*100):100;
     const RC=2*Math.PI*16;
@@ -391,7 +401,7 @@ function render(){
       <div class="kpi o"><div class="lb">이번 주 완료율</div><div class="vv">${rate}<small>%</small></div><svg class="mr" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--chip)" stroke-width="6"/><circle cx="20" cy="20" r="16" fill="none" stroke="var(--ok)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${RC}" stroke-dashoffset="${RC*(1-rate/100)}"/></svg><div class="ds">이번 주 완료 ${doneWeek}건</div></div>`;
     // 추이 그래프 데이터
     CH.done=[...Array(30)].map((_,i)=>{ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-29+i), k=ymd(d); return {l:`${d.getMonth()+1}/${d.getDate()}`, v:done.filter(t=>t.doneAt&&ymd(new Date(t.doneAt))===k).length}; });
-    CH.due=[...Array(14)].map((_,i)=>{ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i), k=ymd(d); return {l:i===0?'오늘':`${d.getMonth()+1}/${d.getDate()}`, v:open.filter(t=>t.due&&(i===0?t.due<=k:t.due===k)).length}; });
+    CH.due=[...Array(14)].map((_,i)=>{ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i), k=ymd(d); return {l:i===0?'오늘':`${d.getMonth()+1}/${d.getDate()}`, v:open.filter(t=>t.due&&(i===0?(t.due<=k||onDay(t,k)):onDay(t,k))).length}; });
     drawCharts();
     // 구분별 비율 도넛
     const tot=open.length, DC=2*Math.PI*40; let off=0;
@@ -400,11 +410,11 @@ function render(){
       <div class="lg">${allCats.map(c=>{ const n=open.filter(t=>t.cat===c).length; return `<div style="--c:${colOf(c)}"><i></i><span>${esc(c)}</span><em>${n}건${tot?` · ${Math.round(n/tot*100)}%`:''}</em></div>`; }).join('')}</div></div>`;
     // 앞으로 7일
     $('week7').innerHTML=[...Array(7)].map((_,i)=>{ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i), k=ymd(d), dw=d.getDay();
-      const L=open.filter(t=>t.due===k||(i===0&&t.due&&t.due<k));
+      const L=open.filter(t=>t.due&&(onDay(t,k)||(i===0&&t.due<k)));
       return `<button type="button" class="${i===0?'td':''}" data-jump="${k}"><span class="wd ${dw===0?'sun':dw===6?'sat':''}">${i===0?'오늘':WD[dw]}</span><span class="dn">${d.getDate()}</span><span class="bars">${L.slice(0,4).map(t=>`<i style="--c:${colOf(t.cat)}"></i>`).join('')}</span><span class="ct">${L.length?L.length+'건':'·'}</span></button>`; }).join('');
     // 구분별 남은 일
     const cmax=Math.max(1,...allCats.map(c=>open.filter(t=>t.cat===c).length));
-    $('catbars').innerHTML=allCats.map(c=>{ const L=open.filter(t=>t.cat===c), lt=L.filter(t=>t.due&&diff(t.due)<=0).length;
+    $('catbars').innerHTML=allCats.map(c=>{ const L=open.filter(t=>t.cat===c), lt=L.filter(t=>t.due&&dn(t)<=0).length;
       return `<button type="button" class="cb" data-f="${esc(c)}" aria-pressed="${filter===c}" style="--c:${colOf(c)}"><span class="nm"><span class="dot" style="background:${colOf(c)}"></span>${esc(c)}</span><span class="tr"><i class="lt" style="width:${lt/cmax*100}%"></i><i style="width:${(L.length-lt)/cmax*100}%"></i></span><span class="v">${L.length}${lt?`<small>지남 ${lt}</small>`:''}</span></button>`; }).join('')||'<div class="today">구분이 없어요</div>';
     const cnt=c=>open.filter(t=>t.cat===c).length;
     $('chips').innerHTML=[`<button type="button" data-f="전체" aria-pressed="${filter==='전체'}">전체<i>${open.length}</i></button>`,
@@ -412,7 +422,7 @@ function render(){
     const vis=open.filter(t=>filter==='전체'||t.cat===filter).sort(byDue);
     document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===dview)));
     if(dview==='cal'){ $('dlist').innerHTML=calHTML(vis); return; }
-    const groups=[['late','오늘까지 · 기한 지남',t=>t.due&&diff(t.due)<=0],['soon','이번 주',t=>t.due&&diff(t.due)>0&&diff(t.due)<=wk],['','다음 주 이후',t=>t.due&&diff(t.due)>wk],['','기한 없음',t=>!t.due]];
+    const groups=[['late','오늘 · 진행 중 · 기한 지남',t=>t.due&&dn(t)<=0],['soon','이번 주',t=>t.due&&dn(t)>0&&dn(t)<=wk],['','다음 주 이후',t=>t.due&&dn(t)>wk],['','기한 없음',t=>!t.due]];
     let h='';
     for(const [c,name,fn] of groups){ const L=vis.filter(fn); if(L.length) h+=`<h2 class="${c}">${name} <span>${L.length}</span></h2><ul>${L.map(dItem).join('')}</ul>`; }
     $('dlist').innerHTML=h||`<div class="empty">${open.length?'이 구분에 남은 일이 없어요.':'남은 할 일이 없어요. \'추가 · 수정\' 탭에서 할 일을 넣어 주세요.'}</div>`;
@@ -467,14 +477,14 @@ function calHTML(vis){
   const first=new Date(calY,calM,1), start=new Date(calY,calM,1-first.getDay());
   const last=new Date(calY,calM+1,0), cells=Math.ceil((first.getDay()+last.getDate())/7)*7;
   const today=ymd(new Date()), byDay={};
-  for(const t of vis) if(t.due) (byDay[t.due]=byDay[t.due]||[]).push(t);
+  for(const t of vis) if(t.due){ if(t.start&&t.start<t.due){ const a=parse(t.start); for(let d=new Date(a); ymd(d)<=t.due; d.setDate(d.getDate()+1)) (byDay[ymd(d)]=byDay[ymd(d)]||[]).push(t); } else (byDay[t.due]=byDay[t.due]||[]).push(t); }
   let h=`<div class="calhead"><button class="ghost" type="button" data-cal="-1" aria-label="이전 달">‹</button><b>${calY}년 ${calM+1}월</b><button class="ghost" type="button" data-cal="0">오늘</button><button class="ghost" type="button" data-cal="1" aria-label="다음 달">›</button></div><div class="cal">`;
   h+=[...'일월화수목금토'].map((w,i)=>`<div class="wd${i===0?' sun':i===6?' sat':''}">${w}</div>`).join('');
   for(let i=0;i<cells;i++){
     const d=new Date(start); d.setDate(start.getDate()+i); const k=ymd(d), L=byDay[k]||[], dw=d.getDay();
     const cl=['c', d.getMonth()!==calM?'out':'', k===today?'today':'', k===selDay?'sel':'', dw===0?'sun':dw===6?'sat':''].filter(Boolean).join(' ');
     h+=`<button type="button" class="${cl}" data-day="${k}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 할 일 ${L.length}건"><span class="n">${d.getDate()}</span>`+
-      L.slice(0,3).map(t=>`<span class="t${k<today?' late':''}" style="--c:${colOf(t.cat)}">${esc(t.title)}</span>`).join('')+
+      L.slice(0,3).map(t=>`<span class="t${t.due<today?' late':''}${t.start&&t.start<t.due?' rng':''}" style="--c:${colOf(t.cat)}">${esc(t.title)}</span>`).join('')+
       (L.length>3?`<span class="more">+${L.length-3}</span>`:'')+`</button>`;
   }
   h+='</div>';
@@ -486,11 +496,11 @@ function calHTML(vis){
   if(notes.length) h+=`<div class="calnote">${notes.join(' · ')}</div>`;
   return h;
 }
-function ddBox(t){ if(!t.due) return '<div class="dd none">기한<br>없음</div>'; const n=diff(t.due); return `<div class="dd ${cls(n)}">${dday(n)}<small>${fmtD(t.due)}</small></div>`; }
+function ddBox(t){ if(!t.due) return '<div class="dd none">기한<br>없음</div>'; const n=dn(t); const lab=ing(t)?'진행 중':dday(n); return `<div class="dd ${cls(n)}${ing(t)?' ing':''}">${lab}<small>${t.start&&t.start!==t.due?(t.start>TD()?fmtD(t.start)+'~':'~'+fmtD(t.due)):fmtD(t.due)}</small></div>`; }
 function dItem(t){
   const op=openId===t.id;
   return `<li class="d" style="--c:${colOf(t.cat)}">${ddBox(t)}
-    <div><div class="tt">${esc(t.title)}</div><div class="meta">${catTag(t.cat)}</div>${t.memo?`<div class="memo">${esc(t.memo)}</div>`:''}</div>
+    <div><div class="tt">${esc(t.title)}</div><div class="meta">${catTag(t.cat)}${t.start&&t.start!==t.due?`<span>${fmtR(t)}</span>`:''}</div>${t.memo?`<div class="memo">${esc(t.memo)}</div>`:''}</div>
     ${op?'':`<button class="donebtn" type="button" data-done="${esc(t.id)}">완료</button>`}
     ${op?`<div class="confirm"><div class="q">'${esc(t.title)}' 완료 처리할까요?</div>
       <textarea id="c-memo" maxlength="2000" placeholder="처리 내용을 적어 주세요 (꼭 필요해요)">${esc(cdraft)}</textarea>
@@ -498,17 +508,17 @@ function dItem(t){
   </li>`;
 }
 function mItem(t){
-  const ed=editId===t.id, n=t.due?diff(t.due):null;
-  return `<li class="m" style="--c:${colOf(t.cat)}"><div class="top" data-edit="${esc(t.id)}"><div><div class="tt">${esc(t.title)}</div><div class="meta">${catTag(t.cat)}${t.due?`<span>${fmtD(t.due)}</span>`:'<span>기한 없음</span>'}</div>${t.memo&&!ed?`<div class="memo">${esc(t.memo)}</div>`:''}</div>${n!=null?`<span class="badge ${cls(n)}">${dday(n)}</span>`:''}</div>
+  const ed=editId===t.id, n=t.due?dn(t):null;
+  return `<li class="m" style="--c:${colOf(t.cat)}"><div class="top" data-edit="${esc(t.id)}"><div><div class="tt">${esc(t.title)}</div><div class="meta">${catTag(t.cat)}${t.due?`<span>${fmtR(t)}</span>`:'<span>기한 없음</span>'}</div>${t.memo&&!ed?`<div class="memo">${esc(t.memo)}</div>`:''}</div>${n!=null?`<span class="badge ${cls(n)}">${ing(t)?'진행 중':dday(n)}</span>`:''}</div>
     ${ed?`<div class="edit">
       <input id="e-title" value="${esc(t.title)}" maxlength="200" aria-label="할 일">
-      <div class="row"><select id="e-cat" aria-label="구분">${[...new Set([...cats,t.cat].filter(Boolean))].map(c=>`<option${c===t.cat?' selected':''}>${esc(c)}</option>`).join('')}</select><input id="e-due" type="date" value="${esc(t.due||'')}" aria-label="기한"></div>
+      <div class="row"><select id="e-cat" aria-label="구분">${[...new Set([...cats,t.cat].filter(Boolean))].map(c=>`<option${c===t.cat?' selected':''}>${esc(c)}</option>`).join('')}</select><input id="e-due" type="date" value="${esc(t.due||'')}" aria-label="기한·끝날"></div><label class="f">시작일 <small>(기간 일정이면 · 없으면 비워 두기)</small><input id="e-start" type="date" value="${esc(t.start||'')}"></label>
       <textarea id="e-memo" placeholder="메모 (선택)" maxlength="2000">${esc(t.memo||'')}</textarea>
       <div class="btns"><button class="ghost del" type="button" data-rm="${esc(t.id)}">삭제</button><button class="ghost" type="button" data-ecancel>닫기</button><button class="primary" type="button" data-save="${esc(t.id)}">저장</button></div>
     </div>`:''}</li>`;
 }
 function hItem(t){
-  return `<li class="h" style="--c:${colOf(t.cat)}"><div class="tt">${esc(t.title)}</div><div class="meta">${catTag(t.cat)}${t.due?`<span>기한 ${fmtD(t.due)}</span>`:''}${t.doneAt?`<span>완료 ${new Date(t.doneAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</span>`:''}</div>
+  return `<li class="h" style="--c:${colOf(t.cat)}"><div class="tt">${esc(t.title)}</div><div class="meta">${catTag(t.cat)}${t.due?`<span>기한 ${fmtR(t)}</span>`:''}${t.doneAt?`<span>완료 ${new Date(t.doneAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</span>`:''}</div>
     ${t.doneMemo?`<div class="dmemo">${esc(t.doneMemo)}</div>`:''}
     <button class="restore" type="button" data-restore="${esc(t.id)}">다시 할 일로 되돌리기</button></li>`;
 }
@@ -528,8 +538,9 @@ const saveTask=t=>send('save',{...t});
 
 // 추가
 $('add').addEventListener('submit',e=>{ e.preventDefault(); const title=$('f-title').value.trim(); if(!title){ $('f-title').focus(); return; }
-  const t={id:uid(),title,cat:$('f-cat').value||cats[0]||'',due:$('f-due').value||'',done:false,doneAt:0,created:Date.now(),memo:$('f-memo').value.trim(),doneMemo:''};
-  tasks.push(t); $('f-title').value=''; $('f-memo').value=''; render(); $('f-title').focus(); saveTask(t); toast(`추가했어요: ${title}`); });
+  const t={id:uid(),title,cat:$('f-cat').value||cats[0]||'',due:$('f-due').value||'',start:'',done:false,doneAt:0,created:Date.now(),memo:$('f-memo').value.trim(),doneMemo:''};
+  const st=$('f-start').value; if(st){ if(!t.due){ t.due=st; } if(st>t.due){ toast('시작일이 끝날보다 늦어요'); return; } if(st!==t.due) t.start=st; }
+  tasks.push(t); $('f-start').value=''; $('f-title').value=''; $('f-memo').value=''; render(); $('f-title').focus(); saveTask(t); toast(`추가했어요: ${title}`); });
 $('quick').onclick=e=>{ const b=e.target.closest('[data-d]'); if(!b) return; const v=b.dataset.d; $('f-due').value=v===''?'':v==='eow'?addDays(toSunday()):addDays(+v); };
 $('chips').onclick=e=>{ const b=e.target.closest('[data-f]'); if(!b) return; filter=b.dataset.f; LS.set('td-filter',filter); openId=null; render(); };
 $('refresh').onclick=()=>{ status('새로 불러오는 중…'); refresh(); };
@@ -557,7 +568,8 @@ document.addEventListener('click',e=>{
     if(g('[data-ecancel]')){ editId=null; render(); return; }
     const s=g('[data-save]'), r=g('[data-rm]');
     if(s){ const t=tasks.find(x=>x.id===s.dataset.save); const title=$('e-title').value.trim(); if(!t||!title) return;
-      Object.assign(t,{title,cat:$('e-cat').value,due:$('e-due').value||'',memo:$('e-memo').value.trim()}); editId=null; render(); saveTask(t); toast('저장했어요'); }
+      let due=$('e-due').value||'', st=$('e-start').value||''; if(st&&!due) due=st; if(st&&st>due){ toast('시작일이 끝날보다 늦어요'); return; } if(st===due) st='';
+      Object.assign(t,{title,cat:$('e-cat').value,due,start:st,memo:$('e-memo').value.trim()}); editId=null; render(); saveTask(t); toast('저장했어요'); }
     if(r){ if(r.dataset.arm!=='1'){ r.dataset.arm='1'; r.textContent='정말 삭제'; return; }
       const t=tasks.find(x=>x.id===r.dataset.rm); if(!t) return; editId=null; tasks=tasks.filter(x=>x!==t); render(); send('remove',t.id);
       toast('삭제했어요',()=>{ tasks.push(t); render(); saveTask(t); }); }
