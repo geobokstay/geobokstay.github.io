@@ -16,7 +16,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111214;--ink:#eceef1;--sub:#979ca5;--line:#2a2c30;--soft:#1a1c1f;--acc:#5b9dff;--late:#ff6b5e;--soon:#f0a23c;--ok:#4cc38a;--chip:#22242a}}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg);margin:0}
-body{color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+body{zoom:var(--z,.88);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 .wrap{max-width:760px;margin:0 auto;padding-block:16px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header{display:flex;align-items:flex-end;gap:12px;margin-bottom:12px}
 h1{font-size:28px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.02em}
@@ -195,6 +195,10 @@ li.h .tt{color:var(--sub);text-decoration:line-through;font-weight:400}
       <div class="btns"><button class="ghost" type="button" id="s-test">지금 시험 메일 보내기</button><button class="primary" type="button" id="s-save">알림 설정 저장</button></div>
     </div>
     <div class="card">
+      <h3>글씨 크기 <small class="today">(이 기기에만 적용돼요)</small></h3>
+      <div class="row" id="zoomset"><button class="ghost" type="button" data-z=".8">아주 작게</button><button class="ghost" type="button" data-z=".88">작게</button><button class="ghost" type="button" data-z="1">보통</button><button class="ghost" type="button" data-z="1.12">크게</button></div>
+    </div>
+    <div class="card">
       <h3>화면</h3>
       <div class="row"><button class="ghost" type="button" data-theme-set="auto">자동</button><button class="ghost" type="button" data-theme-set="light">밝게</button><button class="ghost" type="button" data-theme-set="dark">어둡게</button></div>
     </div>
@@ -237,6 +241,12 @@ const applyTheme=()=>{ if(theme==='auto') document.documentElement.removeAttribu
   document.querySelectorAll('[data-theme-set]').forEach(b=>{ b.style.borderColor=b.dataset.themeSet===theme?'var(--ink)':''; b.style.color=b.dataset.themeSet===theme?'var(--ink)':''; }); };
 document.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{ theme=b.dataset.themeSet; LS.set('td-theme',theme); applyTheme(); });
 applyTheme();
+// 글씨 크기 (기기별)
+let zoom=LS.get('td-zoom')||'.88';
+const applyZoom=()=>{ document.documentElement.style.setProperty('--z',zoom);
+  document.querySelectorAll('[data-z]').forEach(b=>{ const on=b.dataset.z===zoom; b.style.borderColor=on?'var(--ink)':''; b.style.color=on?'var(--ink)':''; b.style.fontWeight=on?'700':''; }); };
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ zoom=b.dataset.z; LS.set('td-zoom',zoom); applyZoom(); });
+applyZoom();
 const d0=new Date(); $('today').textContent=`${d0.getMonth()+1}월 ${d0.getDate()}일 ${WD[d0.getDay()]}요일`;
 $('s-hour').innerHTML=Array.from({length:24},(_,h)=>`<option value="${h}">${h<12?'오전':'오후'} ${h%12||12}시</option>`).join('');
 
