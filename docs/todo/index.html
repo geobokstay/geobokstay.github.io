@@ -11,13 +11,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
-:root{color-scheme:light;--bg:#fff;--ink:#16181b;--sub:#6b7078;--line:#e8e9ec;--soft:#f5f6f8;--acc:#1f6feb;--late:#d92d20;--soon:#c26a00;--ok:#1a7f4b;--chip:#f1f2f4}
-:root[data-theme=dark]{color-scheme:dark;--bg:#111214;--ink:#eceef1;--sub:#979ca5;--line:#2a2c30;--soft:#1a1c1f;--acc:#5b9dff;--late:#ff6b5e;--soon:#f0a23c;--ok:#4cc38a;--chip:#22242a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111214;--ink:#eceef1;--sub:#979ca5;--line:#2a2c30;--soft:#1a1c1f;--acc:#5b9dff;--late:#ff6b5e;--soon:#f0a23c;--ok:#4cc38a;--chip:#22242a}}
+:root{color-scheme:light;--page:#edf1f8;--bg:#fff;--ink:#141c33;--sub:#667089;--line:#e2e7f0;--soft:#f4f6fb;--acc:#2747a8;--late:#d23a2c;--soon:#c86a0a;--ok:#16794a;--chip:#eef1f7;--grid:#e9edf4}
+:root[data-theme=dark]{color-scheme:dark;--page:#0d1016;--bg:#161a22;--ink:#e8ebf2;--sub:#949bad;--line:#262b36;--soft:#1c212b;--acc:#7b9bff;--late:#ff6f61;--soon:#f2a541;--ok:#4cc38a;--chip:#222836;--grid:#232835}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#0d1016;--bg:#161a22;--ink:#e8ebf2;--sub:#949bad;--line:#262b36;--soft:#1c212b;--acc:#7b9bff;--late:#ff6f61;--soon:#f2a541;--ok:#4cc38a;--chip:#222836;--grid:#232835}}
 *{box-sizing:border-box;min-width:0}
-html,body{background:var(--bg);margin:0}
+html,body{background:var(--page);margin:0}
+body{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 7%,var(--page)) 0,var(--page) 420px) no-repeat,var(--page)}
 body{zoom:var(--z,.88);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
-.wrap{max-width:760px;margin:0 auto;padding-block:16px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto;padding-block:16px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header{display:flex;align-items:flex-end;gap:12px;margin-bottom:12px}
 h1{font-size:28px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.02em}
 .today{color:var(--sub);font-size:14px}
@@ -33,7 +34,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 textarea{padding:10px 12px;min-height:76px;resize:vertical;width:100%}
 
 /* 탭 */
-nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 14px;padding-top:env(safe-area-inset-top,0px)}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--page);display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 14px;padding-top:env(safe-area-inset-top,0px)}
 nav.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;min-height:50px;font-size:14px;font-weight:500;color:var(--sub);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
 nav.tabs button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 nav.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc);font-weight:700}
@@ -137,6 +138,54 @@ li.m,li.h{border:1px solid var(--line);border-left:5px solid var(--c,var(--line)
 .dayhead{font-size:15px;font-weight:700;margin:16px 0 4px;display:flex;gap:8px;align-items:center}
 .calnote{font-size:13px;color:var(--sub);margin-top:10px}
 @media(max-width:480px){.cal .c{min-height:72px;padding:3px 2px}.cal .t{font-size:10px;padding:1px 3px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}}
+/* ---- 보고서형 스타일 ---- */
+header{align-items:center;gap:12px;padding:6px 0 8px}
+.logo svg{width:40px;height:40px;display:block}.logo rect{fill:var(--acc)}.logo path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+h1 .ov{font-weight:400;color:var(--sub);font-size:.7em;margin-left:4px}
+.ghost{background:var(--bg)}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;box-shadow:0 1px 2px rgba(20,30,60,.04),0 10px 24px -18px rgba(20,30,60,.35)}
+.ph{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:0 0 10px;flex-wrap:wrap}
+.ph svg{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ph small{font-weight:400;color:var(--sub);font-size:11px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 12px}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 1px 2px rgba(20,30,60,.04),0 10px 24px -18px rgba(20,30,60,.35);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--k,var(--acc))}
+.kpi .lb{grid-column:1/-1;font-size:12px;color:var(--sub);font-weight:500}
+.kpi .vv{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+.kpi .vv small{font-size:13px;font-weight:500;color:var(--sub);margin-left:3px}
+.kpi .ds{font-size:11px;color:var(--sub);grid-column:1/-1}
+.kpi.l{--k:var(--late)}.kpi.l .vv{color:var(--late)}.kpi.s{--k:var(--soon)}.kpi.o{--k:var(--ok)}
+.kpi .mr{width:42px;height:42px;transform:rotate(-90deg)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.g3{display:grid;grid-template-columns:1.05fr 1fr 1.1fr;gap:12px;margin:0 0 12px}
+@media(max-width:900px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g3>:last-child{grid-column:1/-1}}
+@media(max-width:640px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.g3>:last-child{grid-column:auto}}
+.lc{width:100%;height:180px}
+.lc svg{display:block;width:100%;height:100%;overflow:visible}
+.lc .gl{stroke:var(--grid);stroke-width:1}
+.lc .ax{fill:var(--sub);font-size:10px;font-family:inherit}
+.lc .ln{fill:none;stroke:var(--k,var(--acc));stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.lc .ar{fill:url(#gr)}
+.lc .pt{fill:var(--bg);stroke:var(--k,var(--acc));stroke-width:2}
+.lc .pk{fill:var(--k,var(--acc));font-size:10px;font-weight:700;font-family:inherit}
+.dnut{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:400px){.dnut{grid-template-columns:120px minmax(0,1fr)}}
+.dnut svg{width:100%;height:auto;transform:rotate(-90deg)}
+.dnut .wrapc{position:relative}
+.dnut .ct{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+.dnut .ct b{font-size:26px;letter-spacing:-.02em}.dnut .ct span{font-size:11px;color:var(--sub)}
+.lg{display:grid;gap:6px;font-size:12px}
+.lg div{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:7px;align-items:center}
+.lg i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.lg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg em{font-style:normal;color:var(--sub)}
+.lp{margin-top:0}
+.lph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.lph .vt{margin:0}
+.w7 button{background:var(--soft)}
+li.d,li.m,li.h{box-shadow:none!important;background:var(--bg)}
+.sum{display:none}
 /* 추가 탭 */
 form.add{display:grid;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 150px}
@@ -188,7 +237,8 @@ li.h .tt{color:var(--sub);text-decoration:line-through;font-weight:400}
 
 <div class="wrap" id="app" hidden>
   <header>
-    <div><h1>할 일</h1><div class="today" id="today"></div></div>
+    <div class="logo"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8"/><path d="M9 16.5l4.5 4.5L23 11.5"/></svg></div>
+    <div><h1>할 일 <span class="ov">| Overview</span></h1><div class="today" id="today"></div></div>
     <div class="sp"></div>
     <button class="ghost" id="refresh" type="button" aria-label="새로 불러오기">↻</button>
   </header>
@@ -200,16 +250,22 @@ li.h .tt{color:var(--sub);text-decoration:line-through;font-weight:400}
   </nav>
 
   <section id="v-dash">
-    <div id="hero"></div>
-    <div class="sum" id="sum"></div>
+    <div class="kpis" id="sum"></div>
     <div class="g2">
-      <div class="panel"><div class="ph">앞으로 7일 <small>날짜를 누르면 달력으로</small></div><div class="w7" id="week7"></div></div>
-      <div class="panel"><div class="ph">구분별 남은 일 <small>누르면 그 구분만</small></div><div id="catbars"></div></div>
+      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>일자별 완료 추이 <small>최근 30일</small></div><div class="lc" id="ch-done"></div></div>
+      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>날짜별 마감 예정 <small>앞으로 14일 · 오늘 칸에 지난 일 포함</small></div><div class="lc" id="ch-due"></div></div>
     </div>
-    <div class="lh">할 일 목록</div>
-    <div class="vt" role="group" aria-label="보기 방식"><button type="button" data-view="list">목록</button><button type="button" data-view="cal">달력</button></div>
-    <div class="chips" id="chips" role="toolbar" aria-label="구분 보기"></div>
-    <div id="dlist"></div>
+    <div class="g3">
+      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></svg>구분별 비율 <small>남은 일</small></div><div id="donut"></div></div>
+      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h7"/></svg>구분별 남은 일 <small>누르면 그 구분만</small></div><div id="catbars"></div></div>
+      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>앞으로 7일 <small>누르면 달력으로</small></div><div class="w7" id="week7"></div></div>
+    </div>
+    <div class="panel lp">
+      <div class="lph"><div class="ph" style="margin:0"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>할 일 목록</div>
+      <div class="vt" role="group" aria-label="보기 방식"><button type="button" data-view="list">목록</button><button type="button" data-view="cal">달력</button></div></div>
+      <div class="chips" id="chips" role="toolbar" aria-label="구분 보기"></div>
+      <div id="dlist"></div>
+    </div>
   </section>
 
   <section id="v-add" hidden>
@@ -269,7 +325,7 @@ li.h .tt{color:var(--sub);text-decoration:line-through;font-weight:400}
 {
 const API='https://script.google.com/macros/s/AKfycbz550JS8tcdgJRPoziK6vOxwG3Tx6hSTLZFFXSckvjsFR0fzTlnu9UBLX2ewjPSaeCN9w/exec';
 const DEF=['영민 개인','대구 거복스테이','경주 거복 키즈풀빌라','대구 동성로','쿠팡'];
-const COL=['#2563eb','#16a34a','#ea580c','#7c3aed','#0891b2','#db2777','#ca8a04','#475569'];
+const COL=['#2747a8','#0f8a6c','#d0621b','#7046c9','#1689b5','#c03a7a','#b08410','#55627a'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -322,20 +378,22 @@ function render(){
   // 대시보드
   if(tab==='dash'){
     const late=open.filter(t=>t.due&&diff(t.due)<=0).length, week=open.filter(t=>t.due&&diff(t.due)>0&&diff(t.due)<=wk).length;
-    const IC={l:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>',s:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',a:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>'};
-    $('sum').innerHTML=`<div class="l">${IC.l}<b>${late}<small>건</small></b>오늘까지·지남</div><div class="s">${IC.s}<b>${week}<small>건</small></b>이번 주 남음</div><div class="a">${IC.a}<b>${open.length}<small>건</small></b>전체 남은 일</div>`;
-    // 히어로: 인사 + 최근 7일 완료 + 이번 주 완료율
-    const now=new Date(), hr=now.getHours(), mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)).getTime();
+    const now=new Date(), mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)).getTime();
     const doneWeek=done.filter(t=>(t.doneAt||0)>=mon).length, rate=doneWeek+late+week?Math.round(doneWeek/(doneWeek+late+week)*100):100;
-    const d7=[...Array(7)].map((_,i)=>{ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i); const k=ymd(d); return {k,w:WD[d.getDay()],n:done.filter(t=>t.doneAt&&ymd(new Date(t.doneAt))===k).length}; });
-    const mx=Math.max(1,...d7.map(x=>x.n)), C=2*Math.PI*44;
-    $('hero').innerHTML=`<div class="hero"><div><div class="hi">${hr<11?'좋은 아침이에요':hr<17?'오늘도 힘내요':'오늘 하루 수고했어요'}</div>
-      <div class="hn">${late?`오늘까지 <b>${late}</b>건 남았어요`:week?`오늘은 급한 일 없어요`:'밀린 일이 없어요'}</div>
-      <div class="hs">이번 주 남은 일 ${week}건 · 이번 주 완료 ${doneWeek}건</div>
-      <div class="spark">${d7.map((x,i)=>`<i class="${i===6?'on':''}" style="height:${Math.max(8,x.n/mx*100)}%" title="${x.k} ${x.n}건"></i>`).join('')}</div>
-      <div class="spark-l">${d7.map((x,i)=>`<span>${i===6?'오늘':x.w}</span>`).join('')}</div>
-      <div class="sl">최근 7일 완료 ${d7.reduce((a,x)=>a+x.n,0)}건</div></div>
-      <div class="ring"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="44" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="10"/><circle cx="52" cy="52" r="44" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-rate/100)}"/></svg><div class="rv"><b>${rate}%</b><span>이번 주<br>완료율</span></div></div></div>`;
+    const RC=2*Math.PI*16;
+    $('sum').innerHTML=`<div class="kpi l"><div class="lb">오늘까지 · 기한 지남</div><div class="vv">${late}<small>건</small></div></div>
+      <div class="kpi s"><div class="lb">이번 주 남음 <small>(일요일까지)</small></div><div class="vv">${week}<small>건</small></div></div>
+      <div class="kpi"><div class="lb">전체 남은 일</div><div class="vv">${open.length}<small>건</small></div></div>
+      <div class="kpi o"><div class="lb">이번 주 완료율</div><div class="vv">${rate}<small>%</small></div><svg class="mr" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--chip)" stroke-width="6"/><circle cx="20" cy="20" r="16" fill="none" stroke="var(--ok)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${RC}" stroke-dashoffset="${RC*(1-rate/100)}"/></svg><div class="ds">이번 주 완료 ${doneWeek}건</div></div>`;
+    // 추이 그래프 데이터
+    CH.done=[...Array(30)].map((_,i)=>{ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-29+i), k=ymd(d); return {l:`${d.getMonth()+1}/${d.getDate()}`, v:done.filter(t=>t.doneAt&&ymd(new Date(t.doneAt))===k).length}; });
+    CH.due=[...Array(14)].map((_,i)=>{ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i), k=ymd(d); return {l:i===0?'오늘':`${d.getMonth()+1}/${d.getDate()}`, v:open.filter(t=>t.due&&(i===0?t.due<=k:t.due===k)).length}; });
+    drawCharts();
+    // 구분별 비율 도넛
+    const tot=open.length, DC=2*Math.PI*40; let off=0;
+    const segs=allCats.map(c=>({c,n:open.filter(t=>t.cat===c).length})).filter(x=>x.n);
+    $('donut').innerHTML=`<div class="dnut"><div class="wrapc"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--chip)" stroke-width="16"/>${segs.map(x=>{ const len=x.n/tot*DC; const el=`<circle cx="50" cy="50" r="40" fill="none" stroke="${colOf(x.c)}" stroke-width="16" stroke-dasharray="${Math.max(0,len-1.2)} ${DC}" stroke-dashoffset="${-off}"/>`; off+=len; return el; }).join('')}</svg><div class="ct"><b>${tot}</b><span>남은 일</span></div></div>
+      <div class="lg">${allCats.map(c=>{ const n=open.filter(t=>t.cat===c).length; return `<div style="--c:${colOf(c)}"><i></i><span>${esc(c)}</span><em>${n}건${tot?` · ${Math.round(n/tot*100)}%`:''}</em></div>`; }).join('')}</div></div>`;
     // 앞으로 7일
     $('week7').innerHTML=[...Array(7)].map((_,i)=>{ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i), k=ymd(d), dw=d.getDay();
       const L=open.filter(t=>t.due===k||(i===0&&t.due&&t.due<k));
@@ -383,6 +441,24 @@ function render(){
 }
 function fillCatSelect(){ const s=$('f-cat'), cur=s.value; s.innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join(''); if(cats.includes(cur)) s.value=cur; else if(cats.includes(filter)) s.value=filter; }
 
+const CH={done:[],due:[]};
+function lineSVG(el,data,color,gid){
+  const W=Math.max(240,el.clientWidth||300), H=el.clientHeight||180, L=26, R=10, T=16, B=22;
+  const mx=Math.max(2,...data.map(x=>x.v)), top=Math.ceil(mx/2)*2, n=data.length;
+  const X=i=>L+(W-L-R)*(n<2?0:i/(n-1)), Y=v=>T+(H-T-B)*(1-v/top);
+  const step=Math.ceil(n/(W<420?6:10));
+  let g=''; for(let j=0;j<=2;j++){ const v=top*j/2; g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L-6}" y="${Y(v)+3}" text-anchor="end">${v}</text>`; }
+  const pts=data.map((x,i)=>[X(i),Y(x.v)]), d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area=d+` L${X(n-1)} ${Y(0)} L${X(0)} ${Y(0)} Z`;
+  const xl=data.map((x,i)=>(i%step===0||(i===n-1&&(n-1)%step>=step*0.6))?`<text class="ax" x="${X(i)}" y="${H-6}" text-anchor="middle">${esc(x.l)}</text>`:'').join('');
+  const dots=data.map((x,i)=>`<circle class="pt" cx="${pts[i][0]}" cy="${pts[i][1]}" r="${n>20?2.6:3.4}"><title>${esc(x.l)} ${x.v}건</title></circle>`+(x.v&&x.v===mx?`<text class="pk" x="${pts[i][0]}" y="${pts[i][1]-8}" text-anchor="middle">${x.v}</text>`:'')).join('');
+  el.style.setProperty('--k',color);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#${gid})"/><path class="ln" d="${d}"/>${dots}${xl}</svg>`;
+}
+function drawCharts(){ const a=$('ch-done'), b=$('ch-due'); if(!a||$('v-dash').hidden) return;
+  const css=getComputedStyle(document.documentElement);
+  lineSVG(a,CH.done,css.getPropertyValue('--ok').trim()||'#16794a','gd'); lineSVG(b,CH.due,css.getPropertyValue('--acc').trim()||'#2747a8','gu'); }
+{ let rt=0; const ro=new ResizeObserver(()=>{ clearTimeout(rt); rt=setTimeout(drawCharts,60); }); ro.observe(document.getElementById('ch-done')); }
 function calHTML(vis){
   const first=new Date(calY,calM,1), start=new Date(calY,calM,1-first.getDay());
   const last=new Date(calY,calM+1,0), cells=Math.ceil((first.getDay()+last.getDate())/7)*7;
