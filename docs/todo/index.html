@@ -180,7 +180,9 @@ h1 .ov{font-weight:400;color:var(--sub);font-size:.7em;margin-left:4px}
 .lg i{width:10px;height:10px;border-radius:3px;background:var(--c)}
 .lg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lg em{font-style:normal;color:var(--sub)}
-.lp{margin-top:0}
+.lp{margin:0 0 12px}
+.g1{margin:0 0 12px}
+.g1 .w7 button{min-height:88px}
 .lph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;flex-wrap:wrap}
 .lph .vt{margin:0}
 .w7 button{background:var(--soft)}
@@ -251,20 +253,22 @@ li.h .tt{color:var(--sub);text-decoration:line-through;font-weight:400}
 
   <section id="v-dash">
     <div class="kpis" id="sum"></div>
-    <div class="g2">
-      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>일자별 완료 추이 <small>최근 30일</small></div><div class="lc" id="ch-done"></div></div>
-      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>날짜별 마감 예정 <small>앞으로 14일 · 오늘 칸에 지난 일 포함</small></div><div class="lc" id="ch-due"></div></div>
-    </div>
-    <div class="g3">
-      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></svg>구분별 비율 <small>남은 일</small></div><div id="donut"></div></div>
-      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h7"/></svg>구분별 남은 일 <small>누르면 그 구분만</small></div><div id="catbars"></div></div>
-      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>앞으로 7일 <small>누르면 달력으로</small></div><div class="w7" id="week7"></div></div>
-    </div>
     <div class="panel lp">
       <div class="lph"><div class="ph" style="margin:0"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>할 일 목록</div>
       <div class="vt" role="group" aria-label="보기 방식"><button type="button" data-view="list">목록</button><button type="button" data-view="cal">달력</button></div></div>
       <div class="chips" id="chips" role="toolbar" aria-label="구분 보기"></div>
       <div id="dlist"></div>
+    </div>
+    <div class="g1">
+      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>앞으로 7일 <small>누르면 달력으로</small></div><div class="w7" id="week7"></div></div>
+    </div>
+    <div class="g2">
+      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h7"/></svg>구분별 남은 일 <small>누르면 그 구분만</small></div><div id="catbars"></div></div>
+      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></svg>구분별 비율 <small>남은 일</small></div><div id="donut"></div></div>
+    </div>
+    <div class="g2">
+      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>날짜별 마감 예정 <small>앞으로 14일 · 오늘 칸에 지난 일 포함</small></div><div class="lc" id="ch-due"></div></div>
+      <div class="panel"><div class="ph"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>일자별 완료 추이 <small>최근 30일</small></div><div class="lc" id="ch-done"></div></div>
     </div>
   </section>
 
