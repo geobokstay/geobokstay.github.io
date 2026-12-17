@@ -190,6 +190,11 @@ li.d,li.m,li.h{box-shadow:none!important;background:var(--bg)}
 .sum{display:none}
 .dd.ing{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 22%,transparent),color-mix(in srgb,var(--acc) 8%,transparent));color:var(--acc);font-size:13px}
 .cal .t.rng{border-radius:2px}
+.xdel{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:8px;min-height:32px;padding:0 10px;font-size:12px;margin-left:4px}
+.xdel:hover,.xdel.arm{color:var(--late);border-color:var(--late)}
+.xdel.arm{background:color-mix(in srgb,var(--late) 10%,var(--bg));font-weight:700}
+.hbtns{display:flex;gap:14px;flex-wrap:wrap}
+.restore.xd{color:var(--late)}.restore.xd.arm{font-weight:700}
 /* 추가 탭 */
 form.add{display:grid;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 150px}
@@ -509,7 +514,7 @@ function dItem(t){
 }
 function mItem(t){
   const ed=editId===t.id, n=t.due?dn(t):null;
-  return `<li class="m" style="--c:${colOf(t.cat)}"><div class="top" data-edit="${esc(t.id)}"><div><div class="tt">${esc(t.title)}</div><div class="meta">${catTag(t.cat)}${t.due?`<span>${fmtR(t)}</span>`:'<span>기한 없음</span>'}</div>${t.memo&&!ed?`<div class="memo">${esc(t.memo)}</div>`:''}</div>${n!=null?`<span class="badge ${cls(n)}">${ing(t)?'진행 중':dday(n)}</span>`:''}</div>
+  return `<li class="m" style="--c:${colOf(t.cat)}"><div class="top" data-edit="${esc(t.id)}"><div><div class="tt">${esc(t.title)}</div><div class="meta">${catTag(t.cat)}${t.due?`<span>${fmtR(t)}</span>`:'<span>기한 없음</span>'}</div>${t.memo&&!ed?`<div class="memo">${esc(t.memo)}</div>`:''}</div>${n!=null?`<span class="badge ${cls(n)}">${ing(t)?'진행 중':dday(n)}</span>`:''}<button class="xdel" type="button" data-del="${esc(t.id)}" aria-label="삭제">삭제</button></div>
     ${ed?`<div class="edit">
       <input id="e-title" value="${esc(t.title)}" maxlength="200" aria-label="할 일">
       <div class="row"><select id="e-cat" aria-label="구분">${[...new Set([...cats,t.cat].filter(Boolean))].map(c=>`<option${c===t.cat?' selected':''}>${esc(c)}</option>`).join('')}</select><input id="e-due" type="date" value="${esc(t.due||'')}" aria-label="기한·끝날"></div><label class="f">시작일 <small>(기간 일정이면 · 없으면 비워 두기)</small><input id="e-start" type="date" value="${esc(t.start||'')}"></label>
@@ -520,7 +525,7 @@ function mItem(t){
 function hItem(t){
   return `<li class="h" style="--c:${colOf(t.cat)}"><div class="tt">${esc(t.title)}</div><div class="meta">${catTag(t.cat)}${t.due?`<span>기한 ${fmtR(t)}</span>`:''}${t.doneAt?`<span>완료 ${new Date(t.doneAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</span>`:''}</div>
     ${t.doneMemo?`<div class="dmemo">${esc(t.doneMemo)}</div>`:''}
-    <button class="restore" type="button" data-restore="${esc(t.id)}">다시 할 일로 되돌리기</button></li>`;
+    <div class="hbtns"><button class="restore" type="button" data-restore="${esc(t.id)}">다시 할 일로 되돌리기</button><button class="restore xd" type="button" data-del="${esc(t.id)}">기록 삭제</button></div></li>`;
 }
 
 let tt=null;
@@ -559,6 +564,13 @@ document.addEventListener('click',e=>{
   if(g('[data-confirm]')){ const t=tasks.find(x=>x.id===g('[data-confirm]').dataset.confirm); const memo=($('c-memo')?.value||'').trim(); if(!t||!memo) return;
     Object.assign(t,{done:true,doneAt:Date.now(),doneMemo:memo}); openId=null; cdraft=''; render(); saveTask(t);
     toast(`완료했어요: ${t.title}`,()=>{ Object.assign(t,{done:false,doneAt:0,doneMemo:''}); render(); saveTask(t); }); return; }
+  // 삭제 (두 번 눌러야, 5초 안에 되돌리기 가능)
+  const dl=g('[data-del]');
+  if(dl){ const lab=dl.textContent;
+    if(dl.dataset.arm!=='1'){ dl.dataset.arm='1'; dl.classList.add('arm'); dl.textContent='정말 삭제?'; setTimeout(()=>{ if(dl.isConnected){ dl.dataset.arm=''; dl.classList.remove('arm'); dl.textContent=lab==='정말 삭제?'?'삭제':lab; } },4000); return; }
+    const t=tasks.find(x=>x.id===dl.dataset.del); if(!t) return; if(editId===t.id) editId=null;
+    tasks=tasks.filter(x=>x!==t); render(); send('remove',t.id);
+    toast(`삭제했어요: ${t.title}`,()=>{ tasks.push(t); render(); saveTask(t); }); return; }
   // 완료 기록: 되돌리기 (두 번 눌러야)
   const rs=g('[data-restore]');
   if(rs){ if(rs.dataset.arm!=='1'){ rs.dataset.arm='1'; rs.textContent='한 번 더 누르면 할 일로 되돌려요'; setTimeout(()=>{ if(rs.isConnected){ rs.dataset.arm=''; rs.textContent='다시 할 일로 되돌리기'; } },4000); return; }
