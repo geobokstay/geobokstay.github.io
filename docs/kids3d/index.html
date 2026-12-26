@@ -191,12 +191,14 @@
   :where(#w-walk) button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
   :where(#w-walk) button[aria-pressed=true]{background:var(--on);color:#231c05}
   #w-place{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:6px 18px;border-radius:20px;background:var(--bar);white-space:nowrap;font-weight:600;pointer-events:none}
-  #w-hl,#w-hr{position:fixed;padding:6px 14px;border-radius:18px;background:var(--on);color:#231c05;font-size:15px;font-weight:700;pointer-events:none;white-space:nowrap}
-  #w-hl{left:14px;bottom:calc(252px + env(safe-area-inset-bottom,0px))}#w-hr{right:14px;bottom:calc(330px + env(safe-area-inset-bottom,0px))}
+  #w-hm{left:50%;bottom:84px;transform:translateX(-50%)}
+  #w-hl,#w-hr,#w-hm{position:fixed;padding:6px 14px;border-radius:18px;background:var(--on);color:#231c05;font-size:15px;font-weight:700;pointer-events:none;white-space:nowrap}
+  #w-hl{left:14px;bottom:calc(252px + env(safe-area-inset-bottom,0px))}#w-hr{right:14px;bottom:calc(252px + env(safe-area-inset-bottom,0px))}
   #w-bar{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px;pointer-events:none}
   #w-bar button{pointer-events:auto;font-size:15px;padding:0 14px;white-space:nowrap}
-  #w-stick{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(20,28,26,.28);pointer-events:none;opacity:.75;left:88px;bottom:calc(126px + env(safe-area-inset-bottom,0px));top:auto}
-  #w-stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.9)}
+  #w-stick,#w-gaze{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(20,28,26,.28);pointer-events:none;opacity:.75;left:88px;bottom:calc(126px + env(safe-area-inset-bottom,0px));top:auto}
+  #w-gaze{left:auto;right:30px;margin:0}
+  #w-stick i,#w-gaze i{display:grid;place-items:center;font:700 14px/1 inherit;font-style:normal;font-family:inherit;color:#231c05;position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.9)}
   #w-cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;opacity:.6;pointer-events:none}
   #w-start{position:fixed;inset:0;display:grid;align-content:end;padding:24px max(24px,6vw) calc(40px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent 20%,rgba(15,26,28,.86) 62%);background-color:rgba(15,26,28,.25)}
   #w-start h1{font-size:clamp(32px,7vw,52px);line-height:1.1;margin:0 0 12px;font-weight:750;letter-spacing:-.02em}
@@ -213,7 +215,7 @@
   #w-me{position:absolute;width:0;height:0;pointer-events:none}#w-me::after{content:"";position:absolute;left:-9px;top:-13px;border:9px solid transparent;border-top:0;border-bottom:24px solid #e2412e}
   #w-plan p{margin:0;text-align:center;font-size:14px}
   @media(max-width:380px){#w-bar{gap:5px;padding:0 6px}#w-bar button{padding:0 11px;font-size:14px}}
-  @media(max-height:460px){#w-stick{bottom:16px}#w-hl{bottom:142px}#w-hr{bottom:120px}#w-bar{padding-left:170px;gap:6px}#w-start h1{font-size:30px}#w-start p{font-size:14px}#w-bar{justify-content:flex-end}}
+  @media(max-height:460px){#w-stick,#w-gaze{bottom:16px}#w-hl,#w-hr{bottom:142px}#w-bar{padding:0 165px;gap:6px}#w-start h1{font-size:30px}#w-start p{font-size:14px}}
   #w-exit{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:2}
 #w-start p{font-size:16px}
 @media(max-width:420px){#w-place{left:auto;right:12px;transform:none}}
@@ -1733,7 +1735,8 @@
 <canvas id="w-view" tabindex="0" aria-label="키즈풀빌라 3D 걷기 화면"></canvas>
 <div id="w-cross" hidden></div>
 <div id="w-place" role="status" hidden></div>
-<div id="w-stick" hidden><i></i></div>
+<div id="w-stick" hidden><i>걷기</i></div>
+<div id="w-gaze" hidden><i>시선</i></div>
 <nav id="w-bar" hidden>
   <button id="w-b-plan">방 이동</button>
   <button id="w-b-run" aria-pressed="false">속도 보통</button>
@@ -1741,8 +1744,9 @@
   <button id="w-b-kid" aria-pressed="false">아이 눈높이</button>
   <button id="w-b-night" aria-pressed="false">밤</button>
 </nav>
-<div id="w-hl" hidden>동그라미를 밀면 걷기</div>
-<div id="w-hr" hidden>이쪽을 밀면 둘러보기</div>
+<div id="w-hl" hidden>밀면 걸어가요</div>
+<div id="w-hr" hidden>밀면 고개를 돌려요</div>
+<div id="w-hm" hidden></div>
 <section id="w-plan" hidden aria-label="평면도에서 방 이동">
   <header><b>어디로 갈까요?</b><button id="w-f0">1층</button><button id="w-f1">2층</button><button id="w-b-close">닫기</button></header>
   <div id="w-fit"><div id="w-sheet"><img id="w-pimg" alt="평면도"><div id="w-labels"></div><div id="w-me"></div></div></div>
@@ -1764,8 +1768,8 @@ let active = false, booted = false, resume = null, letGo = null;
 async function boot() {
 const touch = matchMedia('(pointer:coarse)').matches;
 $('how').textContent = touch
-  ? '왼쪽 아래 동그라미를 가고 싶은 쪽으로 밀면 걷고, 오른쪽 화면을 밀면 둘러봐요. 속도와 벽 통과는 아래 버튼으로 바꿔요.'
-  : 'W A S D나 방향키로 걷고, 마우스를 누른 채 움직이면 둘러봐요. Shift를 누르면 빨라지고, G를 누르면 벽을 통과해요.';
+  ? '왼쪽 걷기 동그라미를 밀면 걷고, 오른쪽 시선 동그라미를 밀면 고개를 돌려요. 화면 아무 데나 손가락으로 밀어도 고개가 돌아가요.'
+  : 'W A S D로 걷고, 화면을 한 번 클릭하면 마우스를 움직이는 대로 고개가 돌아가요. Esc를 누르면 마우스가 다시 나와요. Shift를 누르면 빨라지고, G를 누르면 벽을 통과해요.';
 const fail = m => { $('go').textContent = m; $('prog').hidden = true; booted = false; };
 if (!window.THREE) return fail('인터넷 연결을 확인하고 새로고침해 주세요');
 
@@ -1896,19 +1900,31 @@ const floorOf = () => P.y > 4.6 ? 1 : 0;
 function roomAt() { const f = floorOf(), i = Math.floor((P.x - NV.org[0]) / (NV.s * 2)), k = Math.floor((P.z - NV.org[2]) / (NV.s * 2)); if (i < 0 || k < 0 || i >= H.rm.nx || k >= H.rm.nz) return ''; const v = roomMap[(f * H.rm.nx + i) * H.rm.nz + k]; return v ? H.rm.names[f][v - 1] : ''; }
 
 // ---------- input ----------
-const keys = {}, KM = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
+const keys = {}, KM = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', KeyQ: 'tl', KeyE: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
 let playing = false;
 addEventListener('keydown', e => { if (!playing || !active) return; if (e.code === 'Escape' && !$('plan').hidden) return plan(false); if (e.code === 'KeyG' && $('plan').hidden && !e.repeat) return $('b-pass').click(); const k = KM[e.code]; if (k && $('plan').hidden) { keys[k] = 1; if (/^Arrow/.test(e.code)) e.preventDefault(); } });
 addEventListener('keyup', e => { const k = KM[e.code]; if (k) keys[k] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
-const V = $('view'), stick = $('stick'), knob = stick.firstElementChild; let mv = null, lk = null; const joy = { x: 0, y: 0 };
+const V = $('view'), stick = $('stick'), knob = stick.firstElementChild; let mv = null, lk = null; const joy = { x: 0, y: 0 }, eye = { x: 0, y: 0 }, gaze = $('gaze'), gk = gaze.firstElementChild;
 const turn = (dx, dy, s) => { P.yaw -= dx * s; P.pitch = Math.max(-1.35, Math.min(1.35, P.pitch - dy * s)); dirty = 3; };
 const rest = () => { joy.x = joy.y = 0; knob.style.transform = ''; stick.style.cssText = ''; };
-V.addEventListener('pointerdown', e => { if (!playing) return; try { V.setPointerCapture(e.pointerId); } catch (_) {}
-  if (e.pointerType === 'mouse' || e.clientX > innerWidth * .45) { $('hr').hidden = true; if (!lk) lk = { id: e.pointerId, x: e.clientX, y: e.clientY, m: e.pointerType === 'mouse' }; }
-  else if (!mv) { $('hl').hidden = true; mv = { id: e.pointerId, x: e.clientX, y: e.clientY }; stick.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;bottom:auto;opacity:1`; } });
-V.addEventListener('pointermove', e => { if (mv && e.pointerId === mv.id) { let x = (e.clientX - mv.x) / 52, y = (e.clientY - mv.y) / 52; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 42}px,${y * 42}px)`; }
-  else if (lk && e.pointerId === lk.id) { turn(e.clientX - lk.x, e.clientY - lk.y, lk.m ? .0032 : .0052); lk.x = e.clientX; lk.y = e.clientY; } });
-const up = e => { if (mv && e.pointerId === mv.id) { mv = null; rest(); } if (lk && e.pointerId === lk.id) lk = null; }; V.addEventListener('pointerup', up); V.addEventListener('pointercancel', up);
+const inPad = (p, e) => { if (p.hidden) return null; const r = p.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return Math.hypot(e.clientX - x, e.clientY - y) < 84 ? { x, y } : null; };
+const push = (e, o, k, out) => { let x = (e.clientX - o.x) / 52, y = (e.clientY - o.y) / 52; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } out.x = x; out.y = y; k.style.transform = `translate(${x * 42}px,${y * 42}px)`; };
+V.addEventListener('pointerdown', e => { if (!playing || document.pointerLockElement) return; try { V.setPointerCapture(e.pointerId); } catch (_) {}
+  if (e.isPrimary && e.pointerType !== 'mouse') { mv = lk = null; rest(); gazeOff(); }      // first finger down: forget any finger the browser lost
+  const m = e.pointerType === 'mouse', g = !m && inPad(gaze, e);
+  if (g) { $('hr').hidden = true; lk = { id: e.pointerId, pad: g }; push(e, g, gk, eye); }
+  else if (!m && !mv && e.clientX < innerWidth * .45 && e.clientY > innerHeight * .5) { $('hl').hidden = true; mv = { id: e.pointerId, x: e.clientX, y: e.clientY }; stick.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;bottom:auto;opacity:1`; }
+  else { gazeOff(); lk = { id: e.pointerId, x: e.clientX, y: e.clientY, m, moved: 0 }; } });
+V.addEventListener('pointermove', e => { if (mv && e.pointerId === mv.id) push(e, mv, knob, joy);
+  else if (lk && e.pointerId === lk.id) { if (lk.pad) return push(e, lk.pad, gk, eye); const dx = e.clientX - lk.x, dy = e.clientY - lk.y; lk.moved += Math.abs(dx) + Math.abs(dy); turn(dx, dy, lk.m ? .0036 : .0075); lk.x = e.clientX; lk.y = e.clientY; } });
+// computer: one click ties the view to the mouse, Esc lets it go; where the browser refuses, dragging still works
+let lockAt = 0; const say = t => { $('hm').textContent = t; $('hm').hidden = !t; };
+function lock() { if (touch || !V.requestPointerLock) return; try { const r = V.requestPointerLock(); if (r && r.catch) r.catch(() => say('마우스를 누른 채 움직이면 고개가 돌아가요')); } catch (_) {} }
+document.addEventListener('pointerlockchange', () => { const on = document.pointerLockElement === V; lockAt = performance.now(); say(on ? 'Esc를 누르면 마우스가 다시 나와요' : ''); if (on) setTimeout(() => { if (document.pointerLockElement === V) say(''); }, 3500); });
+// the first events after locking, and rare huge ones, are the browser moving the pointer, not the hand
+document.addEventListener('mousemove', e => { if (document.pointerLockElement !== V || !playing || performance.now() - lockAt < 150 || Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return; turn(e.movementX, e.movementY, .0026); });
+const gazeOff = () => { eye.x = eye.y = 0; gk.style.transform = ''; };
+const up = e => { if (mv && e.pointerId === mv.id) { mv = null; rest(); } if (lk && e.pointerId === lk.id) { const c = lk.m && lk.moved < 5; lk = null; gazeOff(); if (c) lock(); } }; V.addEventListener('pointerup', up); V.addEventListener('pointercancel', up);
 V.addEventListener('contextmenu', e => e.preventDefault());
 const tog = (id, f) => $(id).addEventListener('click', () => { const on = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', on); f(on); dirty = 30; V.focus({ preventScroll: true }); });
 tog('b-kid', v => { kid = v; }); tog('b-night', v => { night = v; });
@@ -1925,7 +1941,7 @@ function drawPlan() { $('pimg').src = H.maps[pf]; $('f0').setAttribute('aria-pre
   $('me').hidden = floorOf() !== pf; $('me').style.left = (P.x - mx) / mw * 100 + '%'; $('me').style.top = (P.z - mz) / mh * 100 + '%'; $('me').style.transform = `rotate(${-P.yaw}rad)`; layout(); }
 function longest() { let best = 0, by = P.yaw; for (let a = 0; a < 16; a++) { const y = a / 16 * 6.2832; let x = P.x, z = P.z, h = P.h, d = 0; for (; d < 8; d += .1) { x -= Math.sin(y) * .1; z -= Math.cos(y) * .1; const g = ground(x, z, h, STEP); if (!g) break; h = g; } if (d > best) { best = d; by = y; } } return by; }
 function go(x, z) { const ok = pf ? put(x, 5.6, z) : put(x, 2.4, z) || put(x, 1.8, z); if (ok) { P.yaw = longest(); snap(); } return ok; }
-function plan(on) { $('plan').hidden = !on; if (on) { for (const k in keys) keys[k] = 0; pf = floorOf(); drawPlan(); } else { dirty = 10; V.focus({ preventScroll: true }); } }
+function plan(on) { if (on && document.pointerLockElement) document.exitPointerLock(); $('plan').hidden = !on; if (on) { for (const k in keys) keys[k] = 0; pf = floorOf(); drawPlan(); } else { dirty = 10; V.focus({ preventScroll: true }); } }
 $('b-plan').addEventListener('click', () => plan(true)); $('b-close').addEventListener('click', () => plan(false)); $('f0').addEventListener('click', () => { pf = 0; drawPlan(); }); $('f1').addEventListener('click', () => { pf = 1; drawPlan(); });
 $('sheet').addEventListener('click', e => { const r = $('sheet').getBoundingClientRect(); if (go(mx + (e.clientX - r.left) / r.width * mw, mz + (e.clientY - r.top) / r.height * mh)) plan(false); });
 addEventListener('resize', () => { if (!$('plan').hidden) layout(); });
@@ -1943,6 +1959,7 @@ function snap() { P.y = toY(P.h); P.eye = kid ? 1.1 : 1.6; U.uE.value = eT = exp
 let last = performance.now(), slow = 0, seen = 0, shrink = false;
 function sim(dt) {
   let f = (keys.f ? 1 : 0) - (keys.b ? 1 : 0) - joy.y, s = (keys.r ? 1 : 0) - (keys.l ? 1 : 0) + joy.x; const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
+  if (eye.x || eye.y) turn(eye.x * Math.abs(eye.x) * dt * 2.4 + eye.x * dt * .5, (eye.y * Math.abs(eye.y) * 1.3 + eye.y * .3) * dt, 1);
   if (keys.tl) turn(-dt * 1.9, 0, 1); if (keys.tr) turn(dt * 1.9, 0, 1);
   if (l > .06) { const v = GEAR[Math.min(2, gear + (keys.run ? 1 : 0))][1] * dt, c = Math.cos(P.yaw), n = Math.sin(P.yaw); step((-n * f + c * s) * v, (-c * f - n * s) * v); dirty = 4; }
   const ty = toY(P.h), te = kid ? 1.1 : 1.6, k = 1 - Math.exp(-dt * 9); if (Math.abs(ty - P.y) > .002) { P.y += (ty - P.y) * k; dirty = 3; } else P.y = ty; if (Math.abs(te - P.eye) > .002) { P.eye += (te - P.eye) * k; dirty = 3; }
@@ -1961,12 +1978,12 @@ snap(); requestAnimationFrame(frame);
 $('prog').hidden = true; $('go').disabled = false; $('go').textContent = '걷기 시작';
 resume = () => { last = performance.now(); size(); dirty = 30; requestAnimationFrame(frame); };
 if (touch) letGo = () => { scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material && o.material.uniforms; if (m && m.map && m.map.value) m.map.value.dispose(); }); L3.dispose(); };
-$('go').addEventListener('click', () => { playing = true; $('start').hidden = true; $('bar').hidden = false; $('place').hidden = false; $('cross').hidden = touch; stick.hidden = $('hl').hidden = $('hr').hidden = !touch; dirty = 30; V.focus({ preventScroll: true }); });
+$('go').addEventListener('click', () => { playing = true; $('start').hidden = true; $('bar').hidden = false; $('place').hidden = false; $('cross').hidden = touch; stick.hidden = $('hl').hidden = $('hr').hidden = gaze.hidden = !touch; if (!touch) say('화면을 클릭하면 마우스로 고개를 돌려요'); dirty = 30; V.focus({ preventScroll: true }); });
 }
 // free the big viewer's graphics memory on phones while walking; it is sent again on return
 function freeViewer() { const k = window.__k3d; if (!k || !matchMedia('(pointer:coarse)').matches) return; k.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) if (m.map) m.map.dispose(); }); }
 function open() { if (active) return; active = true; window.__walking = true; root.hidden = false; freeViewer(); if (!booted) { booted = true; boot(); } else if (resume) resume(); }
-function close() { active = false; window.__walking = false; root.hidden = true; if (letGo) letGo(); if (location.hash === '#walk') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } if (window.__needModel) { window.__needModel(); window.__needModel = null; } window.dispatchEvent(new Event('resize')); }
+function close() { active = false; if (document.pointerLockElement) document.exitPointerLock(); window.__walking = false; root.hidden = true; if (letGo) letGo(); if (location.hash === '#walk') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } if (window.__needModel) { window.__needModel(); window.__needModel = null; } window.dispatchEvent(new Event('resize')); }
 document.getElementById('mode-walk').addEventListener('click', open); $('exit').addEventListener('click', close);
 if (location.hash === '#walk') open(); addEventListener('hashchange', () => { if (location.hash === '#walk') open(); });
 })();
