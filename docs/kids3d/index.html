@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>거복 키즈풀빌라 경주 3D</title><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}</style></head><body>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>거복 키즈풀빌라 경주 3D</title><meta name="claude:search" content="An interactive 3D model of a two-storey kids pool villa with construction drawings. People orbit the model, cut floor plans, measure distances and areas, look up finishes and equipment, compare projector screen sizes, and switch to a first-person walk mode with a joystick on phones or WASD on computers. Also called a 3D house viewer or virtual walkthrough."><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -163,7 +163,7 @@
   .ecard b { display: block; font-size: 15px; } .ecard span { color: var(--ink-dim); font-size: 12px; } .ecard p { margin: 8px 0 10px; line-height: 1.55; }
   .ecard[hidden] { display: none; }
   #ilabel { transform: translate(-50%, -115%); max-width: min(360px, calc(100vw - 24px)); white-space: normal; }
-  .sbar { flex-direction: column; align-items: stretch; left: max(12px, env(safe-area-inset-left, 0px)); transform: none; width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - 300px); overflow-y: auto; z-index: 6; }
+  .sbar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; left: max(12px, env(safe-area-inset-left, 0px)); transform: none; width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - 300px); overflow-y: auto; z-index: 6; }
   .srow { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
   .srow > b { font-size: 13px; min-width: 2em; }
   .srow .seg button { padding: 6px 10px; font-size: 12.5px; }
@@ -184,6 +184,37 @@
   .shot img { max-width: 100%; max-height: calc(100% - 100px); border-radius: 8px; box-shadow: 0 4px 24px rgba(0,0,0,0.5); }
   .shot p { margin: 0; color: #e8eef0; font-size: 13px; text-align: center; }
   .shot .acts { display: flex; gap: 8px; }
+  /* walk mode */
+  #w-walk{--ink:#fff;--bar:rgba(24,30,28,.72);--on:#f3c54b;position:fixed;inset:0;z-index:30;overflow:hidden;background:#b9d3df;color:#fff;color-scheme:dark;font-size:16px;font-weight:500;line-height:1.5;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #w-view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+  :where(#w-walk) button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:22px;padding:0 16px;background:var(--bar)}
+  :where(#w-walk) button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+  :where(#w-walk) button[aria-pressed=true]{background:var(--on);color:#231c05}
+  #w-place{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:6px 18px;border-radius:20px;background:var(--bar);white-space:nowrap;font-weight:600;pointer-events:none}
+  #w-bar{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;padding:0 12px;pointer-events:none}
+  #w-bar button{pointer-events:auto;font-size:15px;padding:0 14px;white-space:nowrap}
+  #w-stick{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(20,28,26,.28);pointer-events:none;opacity:.75;left:88px;bottom:80px;top:auto}
+  #w-stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.9)}
+  #w-cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;opacity:.6;pointer-events:none}
+  #w-start{position:fixed;inset:0;display:grid;align-content:end;padding:24px max(24px,6vw) calc(40px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent 20%,rgba(15,26,28,.86) 62%);background-color:rgba(15,26,28,.25)}
+  #w-start h1{font-size:clamp(32px,7vw,52px);line-height:1.1;margin:0 0 12px;font-weight:750;letter-spacing:-.02em}
+  #w-start p{margin:0 0 6px;max-width:34em}
+  #w-go{margin-top:18px;background:var(--on);color:#231c05;font-weight:700;font-size:18px;min-height:54px;border-radius:27px;padding:0 30px;justify-self:start}
+  #w-go[disabled]{background:rgba(255,255,255,.22);color:#fff;cursor:default}
+  #w-prog{height:6px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:18px;max-width:420px;overflow:hidden}#w-prog i{display:block;height:100%;width:0;background:var(--on)}
+  #w-plan{position:fixed;inset:0;background:rgba(15,26,28,.93);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));gap:10px}
+  #w-plan header{display:flex;gap:8px;align-items:center}#w-plan header b{flex:1;font-size:17px;white-space:nowrap}#w-plan header button{padding:0 13px}
+  #w-fit{position:relative;display:grid;place-items:center;overflow:hidden}
+  #w-sheet{position:relative;touch-action:manipulation;cursor:pointer}#w-sheet img{width:100%;height:100%;display:block;image-rendering:auto}
+  #w-sheet button{position:absolute;transform:translate(-50%,-50%);min-height:44px;min-width:44px;padding:0 4px;background:none;color:#1c2a27;font-size:13px;line-height:1.15;font-weight:700;border-radius:8px;white-space:normal;word-break:keep-all;text-shadow:0 0 3px #fff,0 0 3px #fff}
+  #w-sheet button.out{color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
+  #w-me{position:absolute;width:0;height:0;pointer-events:none}#w-me::after{content:"";position:absolute;left:-9px;top:-13px;border:9px solid transparent;border-top:0;border-bottom:24px solid #e2412e}
+  #w-plan p{margin:0;text-align:center;font-size:14px}
+  @media(max-width:380px){#w-bar{gap:5px;padding:0 6px}#w-bar button{padding:0 11px;font-size:14px}}
+  @media(max-height:460px){#w-start h1{font-size:30px}#w-start p{font-size:14px}#w-bar{justify-content:flex-end}}
+  #w-exit{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:2}
+#w-start p{font-size:16px}
+@media(max-width:420px){#w-place{left:auto;right:12px;transform:none}}
 </style>
 
 <div id="stage" aria-label="3D 모델 보기"></div>
@@ -223,6 +254,7 @@
     <div class="seg" role="group" aria-label="보기 전환">
       <button type="button" id="mode-3d" aria-pressed="true">3D</button>
       <button type="button" id="mode-dwg" aria-pressed="false">도면</button>
+      <button type="button" id="mode-walk">걷기</button>
     </div>
     <button class="btn" id="speed" type="button" aria-pressed="true" aria-label="움직임 속도 바꾸기">천천히</button>
     <button class="btn" id="reset" type="button">처음 시점</button>
@@ -368,6 +400,7 @@
   Object.keys(LENS).forEach(k => document.getElementById('fov-' + k).addEventListener('click', () => setFov(k)));
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;   // hidden behind the drawings
     renderer.setSize(w, h, false); camera.aspect = w / h;
     portrait = w < h;
     camera.fov = fovFor(fovMode); camera.updateProjectionMatrix();
@@ -376,6 +409,7 @@
   Object.keys(LENS).forEach(k => document.getElementById('fov-' + k).setAttribute('aria-pressed', k === fovMode ? 'true' : 'false'));
 
   // decode embedded model (base64 -> gzip -> glb)
+  if (location.hash === '#walk') await new Promise(r => { window.__needModel = r; });   // opened straight into walk mode: leave the big model for later
   let buf;
   try {
     const parts = await Promise.all(['model1.bin', 'model2.bin'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.arrayBuffer(); })));
@@ -1496,7 +1530,7 @@
       document.querySelector('.title').hidden = d;
       document.querySelectorAll('.ovl').forEach(o => { o.style.display = d ? 'none' : ''; }); eCard.hidden = true;
       if (d) { setArea(null); setInfo(false); mLabel.hidden = true; mHint.hidden = true; if (!cur) open(byNo['I-101']); else fit(); }
-      else { mHint.hidden = !measureOn; mLabel.hidden = mPts.length < 2; }
+      else { resize(); touch(600); mHint.hidden = !measureOn; mLabel.hidden = mPts.length < 2; }
     }
     el('mode-3d').addEventListener('click', () => setMode('3d'));
     el('mode-dwg').addEventListener('click', () => setMode('dwg'));
@@ -1685,12 +1719,247 @@
       camera.fov = fovAnim.f0 + (fovAnim.f1 - fovAnim.f0) * (1 - Math.pow(1 - k, 3)); camera.updateProjectionMatrix();
       if (k >= 1) fovAnim = null;
     }
-    if (!dwgMode) { controls.update(); if (nightOn) refreshLights(false); updateMeasure(); updateArea(); updateExtra(); frame(now); }
+    if (!dwgMode && !window.__walking) { controls.update(); if (nightOn) refreshLights(false); updateMeasure(); updateArea(); updateExtra(); frame(now); }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 })();
 </script>
 
+<div id="w-walk" hidden role="region" aria-label="걷기 모드">
+<button id="w-exit" type="button">3D로 돌아가기</button>
+<canvas id="w-view" tabindex="0" aria-label="키즈풀빌라 3D 걷기 화면"></canvas>
+<div id="w-cross" hidden></div>
+<div id="w-place" role="status" hidden></div>
+<div id="w-stick" hidden><i></i></div>
+<nav id="w-bar" hidden>
+  <button id="w-b-plan">방 이동</button>
+  <button id="w-b-kid" aria-pressed="false">아이 눈높이</button>
+  <button id="w-b-night" aria-pressed="false">밤</button>
+  <button id="w-b-run" aria-pressed="false">빠르게</button>
+</nav>
+<section id="w-plan" hidden aria-label="평면도에서 방 이동">
+  <header><b>어디로 갈까요?</b><button id="w-f0">1층</button><button id="w-f1">2층</button><button id="w-b-close">닫기</button></header>
+  <div id="w-fit"><div id="w-sheet"><img id="w-pimg" alt="평면도"><div id="w-labels"></div><div id="w-me"></div></div></div>
+  <p>빨간 화살표가 지금 서 있는 곳이에요.</p>
+</section>
+<section id="w-start">
+  <h1>걸어서 둘러보기</h1>
+  <p id="w-how"></p>
+  <p>문은 가까이 가면 열리고, 2층은 마당 쪽 바깥 계단으로 올라가요.</p>
+  <div id="w-prog"><i></i></div>
+  <button id="w-go" disabled>불러오는 중</button>
+</section>
+</div>
+<script>
+// ---- walk mode: loads its own light model the first time it is opened ----
+(() => {
+const $ = id => document.getElementById('w-' + id), root = $('walk');
+let active = false, booted = false, resume = null, letGo = null;
+async function boot() {
+const touch = matchMedia('(pointer:coarse)').matches;
+$('how').textContent = touch
+  ? '왼쪽 화면을 누른 채 밀면 걷고, 오른쪽 화면을 밀면 둘러봐요.'
+  : 'W A S D나 방향키로 걷고, 마우스를 누른 채 움직이면 둘러봐요. Shift를 누르면 빨라져요.';
+const fail = m => { $('go').textContent = m; $('prog').hidden = true; booted = false; };
+if (!window.THREE) return fail('인터넷 연결을 확인하고 새로고침해 주세요');
 
+// ---------- load ----------
+const unzip = async b64 => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); };
+let H, buf;
+const bar = f => { $('prog').firstElementChild.style.width = Math.round(f * 100) + '%'; };
+try {
+  H = await (await fetch('walk-head.json')).json();
+  let n = 0;
+  const get = async u => { const r = await fetch(u); if (!r.ok) throw 0; const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; bar(Math.min(1, n / H.size)); } return JSON.parse(await new Blob(parts).text())[0].b; };
+  const two = await Promise.all(['walk-1.json', 'walk-2.json'].map(get));
+  buf = (await unzip(two[0] + two[1])).buffer;
+} catch (e) { return fail('불러오지 못했어요. 최신 크롬이나 사파리로 새로고침해 주세요'); }
+const roomMap = await unzip(H.rm.b);
+
+// ---------- renderer ----------
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { return fail('이 기기에서는 3D 화면을 열 수 없어요'); }
+if (!renderer.capabilities.isWebGL2) return fail('이 브라우저는 3D를 지원하지 않아요. 크롬으로 열어 주세요');
+renderer.outputEncoding = THREE.LinearEncoding;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, 0.06, 260); cam.rotation.order = 'YXZ';
+let ratio = Math.min(devicePixelRatio || 1, touch ? 1.5 : 1.75), dirty = 60;
+function size() { renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 78 : Math.min(66, 2 * Math.atan(1.2 / cam.aspect) * 57.3); cam.updateProjectionMatrix(); dirty = 10; }
+addEventListener('resize', () => { if (active) size(); }); size();
+
+// ---------- baked light volume ----------
+const LS = H.light.sh, [lz, ly, lx] = LS, ln = lz * ly * lx, lv = new Uint8Array(ln * 4);
+H.light.o.forEach((o, c) => { const d = new Int8Array(buf, o, ln); for (let i = 0; i < ln; i += lx) for (let k = 0, v = 0; k < lx; k++) { v = (v + d[i + k]) & 255; lv[(i + k) * 4 + c] = v; } });
+const L3 = new THREE.Data3DTexture(lv, lx, ly, lz); L3.format = THREE.RGBAFormat; L3.minFilter = L3.magFilter = THREE.LinearFilter; L3.wrapS = L3.wrapT = L3.wrapR = THREE.ClampToEdgeWrapping; L3.needsUpdate = true;
+const lorg = new THREE.Vector3(...H.light.org), lsize = new THREE.Vector3(lx, ly, lz).multiplyScalar(H.light.s);
+const U = { uL: { value: L3 }, uO: { value: lorg }, uS: { value: lsize }, uSun: { value: new THREE.Vector3(.42, .62, .66).normalize() }, uN: { value: 0 }, uE: { value: 1 }, uT: { value: 0 } };
+const VS = `varying vec3 vP,vN; varying vec2 vUv; varying vec3 vC; uniform float uUs;
+#ifdef VC
+attribute vec3 vcol;
+#endif
+void main(){ vec4 w=modelMatrix*vec4(position.xyz,1.); vP=w.xyz; vN=mat3(modelMatrix)*normal; vUv=uv*uUs;
+#ifdef VC
+vC=pow(vcol,vec3(2.2));
+#else
+vC=vec3(1.);
+#endif
+gl_Position=projectionMatrix*viewMatrix*w; }`;
+const FS = `precision highp sampler3D; uniform sampler3D uL; uniform vec3 uO,uS,uSun; uniform float uN,uE,uT; uniform sampler2D map; varying vec3 vP,vN; varying vec2 vUv; varying vec3 vC;
+vec3 sky(vec3 d){ float h=max(d.y,0.); return mix(mix(vec3(.80,.88,.93),vec3(.26,.50,.78),pow(h,.55)),mix(vec3(.045,.06,.095),vec3(.008,.014,.035),pow(h,.5)),uN); }
+void main(){ vec3 V=normalize(cameraPosition-vP), N=normalize(vN); vec3 G=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(G,V)<0.) G=-G; if(dot(N,G)<0.) N=-N; if(dot(N,G)<.35) N=G; vec3 a=vC; float al=1.;
+#ifdef MAP
+ vec4 t=texture2D(map,vUv); 
+ #ifdef CUT
+ if(t.a<.5) discard;
+ #endif
+ a=pow(t.rgb,vec3(2.2));
+#endif
+ vec3 q=(vP+N*.1-uO)/uS; vec3 L=texture(uL,clamp(q,.003,.997)).rgb; L=max(L,.86*texture(uL,clamp(q+N*.13/uS,.003,.997)).rgb); L*=L; vec3 o=step(q,vec3(0.))+step(vec3(1.),q); float out_=min(1.,o.x+o.y+o.z);
+ L=mix(L,vec3(.8,.0,1.),out_); float day=L.r*1.2, lamp=L.g*2.5, sun=L.b*max(dot(N,uSun),0.); float shape=.86+.10*N.y+.04*N.x;
+ vec3 warm=vec3(1.,.74,.47);
+ vec3 E=mix(vec3(.93,.98,1.06)*day*shape*1.05+vec3(1.,.90,.74)*sun*1.5+vec3(1.,.86,.68)*lamp*.22, vec3(.30,.42,.70)*day*.05*shape+warm*lamp*1.25, uN);
+#ifdef LAMP
+ vec3 c=mix(vec3(1.,.94,.83)*1.1,vec3(1.,.80,.55)*1.7,uN);
+#else
+ vec3 c=a*E;
+#endif
+#ifdef GLASS
+ float f=pow(1.-max(dot(N,V),0.),4.); c=mix(vec3(.75,.88,.9)*E*.5,sky(reflect(-V,N)),.35+.5*f); al=.10+.5*f;
+#endif
+#ifdef WATER
+ vec2 p=vP.xz*7.; N=normalize(vec3(.05*sin(p.x+uT*1.3+sin(p.y*1.7)),1.,.05*cos(p.y+uT+sin(p.x*1.3)))); float f=.04+.7*pow(1.-max(dot(N,V),0.),4.); c=mix(vec3(.10,.46,.55)*(E+.05+uN*.25),sky(reflect(-V,N)),f); al=.72+.25*f;
+#endif
+ c*=uE; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); float fog=smoothstep(45.,130.,length(cameraPosition-vP)); c=mix(c,sky(-V),fog);
+ gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),al); }`;
+const mats = {};
+function material(e) {
+  const id = e.k + '|' + (e.t || ''); if (mats[id] && !e.us) return mats[id];
+  const df = {}; if (e.t) df.MAP = 1; else df.VC = 1; if (e.k === 'cut') df.CUT = 1; if (e.k === 'glass') df.GLASS = 1; if (e.k === 'water') df.WATER = 1; if (e.k === 'lamp') df.LAMP = 1;
+  const tr = e.k === 'glass' || e.k === 'water';
+  return mats[id] = new THREE.ShaderMaterial({ uniforms: { ...U, map: { value: tex(e.t) }, uUs: { value: e.us || 1 } }, vertexShader: VS, fragmentShader: FS, defines: df, side: THREE.DoubleSide, transparent: tr, depthWrite: !tr });
+}
+const grey = new THREE.DataTexture(new Uint8Array([188, 180, 168, 255]), 1, 1); grey.needsUpdate = true;
+const T = {}, wait = {}; let nt = 0;
+function tex(t) {
+  if (!t) return null; if (T[t]) return T[t];
+  if (t === 'tile') { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.fillStyle = '#b3a892'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#8d8371'; g.lineWidth = 1.5; g.strokeRect(0, 0, 128, 128); return T[t] = finish(new THREE.CanvasTexture(cv)); }
+  return grey;
+}
+function finish(x) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = touch ? 2 : 4; x.needsUpdate = true; return x; }
+
+// ---------- geometry ----------
+const undelta = (o, n, C, A) => { const src = new A(buf, o, n * C), out = new A(n * (C === 3 ? 4 : C)), st = C === 3 ? 4 : C; for (let c = 0; c < C; c++) for (let i = 0, v = 0; i < n; i++) { v += src[c * n + i]; out[i * st + c] = v; } return out; };
+const off = new THREE.Vector3(...H.off), doors = H.doors.map(d => { const g = new THREE.Group(); g.position.set(d.h[0], 0, d.h[1]); scene.add(g); return { ...d, g, a: 0, to: 0 }; });
+for (const e of H.chunks) {
+  const g = new THREE.BufferGeometry(), n = e.nv;
+  g.setAttribute('position', new THREE.BufferAttribute(undelta(e.p, n, 3, Int16Array), 4));
+  const ns = new Int8Array(buf, e.n, n * 3), nn = new Int8Array(n * 4); for (let c = 0; c < 3; c++) for (let i = 0; i < n; i++) nn[i * 4 + c] = ns[c * n + i]; g.setAttribute('normal', new THREE.BufferAttribute(nn, 4, true));
+  if (e.t) g.setAttribute('uv', new THREE.BufferAttribute(undelta(e.uv, n, 2, Uint16Array), 2));
+  else { const cs = new Uint8Array(buf, e.c, n * 3), cc = new Uint8Array(n * 4); for (let c = 0; c < 3; c++) for (let i = 0; i < n; i++) cc[i * 4 + c] = cs[c * n + i]; g.setAttribute('vcol', new THREE.BufferAttribute(cc, 4, true)); }
+  const b = new Uint8Array(buf, e.i, e.ni * 4), m = e.ni, ix = n < 65536 ? new Uint16Array(m) : new Uint32Array(m); let v = 0;
+  for (let i = 0; i < m; i++) { const z = (b[i] | b[m + i] << 8 | b[2 * m + i] << 16 | b[3 * m + i] << 24) >>> 0; v += z & 1 ? -((z + 1) / 2) : z / 2; ix[i] = v; }
+  g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere();
+  const o = new THREE.Mesh(g, material(e)); if (e.t && T[e.t] === undefined) (wait[e.t] = wait[e.t] || []).push(o.material);
+  o.scale.setScalar(e.s); o.position.copy(off); if (e.k === 'water') o.renderOrder = 1; if (e.k === 'glass') o.renderOrder = 2;
+  if (e.d >= 0) { const d = doors[e.d]; o.position.x -= d.h[0]; o.position.z -= d.h[1]; d.g.add(o); } else scene.add(o);
+}
+{ // recessed ceiling lamps from the drawings
+  const g = new THREE.CircleGeometry(.045, 14); g.rotateX(Math.PI / 2); const n = g.attributes.position.count; g.setAttribute('vcol', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+  const m = material({ k: 'lamp' }); for (const [x, y, z] of H.spots) { const o = new THREE.Mesh(g, m); o.position.set(x, y - .012, z); scene.add(o); }
+}
+const dome = new THREE.Mesh(new THREE.SphereGeometry(200, 24, 12), new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform float uN; varying vec3 vP; float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);} void main(){ vec3 d=normalize(vP); float y=max(d.y,0.); vec3 c=mix(mix(vec3(.80,.88,.93),vec3(.26,.50,.78),pow(y,.55)),mix(vec3(.045,.06,.095),vec3(.008,.014,.035),pow(y,.5)),uN); c+=uN*step(.9985,h(floor(d*140.)))*smoothstep(.05,.4,d.y)*.7; gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.); }` }));
+dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
+// surface pictures arrive after the walk can start
+fetch('walk-tex.json').then(r => r.json()).then(async J => { for (const t in J) { if (!wait[t]) continue; const im = new Image(); im.src = J[t]; try { await im.decode(); } catch (e) { continue; } const x = new THREE.Texture(im); x.flipY = false; x.generateMipmaps = true; finish(x); wait[t].forEach(m => { m.uniforms.map.value = x; }); if (++nt % 12 === 0) dirty = Math.max(dirty, 1); } dirty = 5; self.__texDone = 1; }).catch(() => {});
+
+// ---------- where you can stand ----------
+const NV = H.nav, W = new Uint8Array(buf, NV.o, NV.nl * NV.nx * NV.nz), STEP = 9;
+const cell = (x, z) => { const i = Math.floor((x - NV.org[0]) / NV.s), k = Math.floor((z - NV.org[2]) / NV.s); return i < 0 || k < 0 || i >= NV.nx || k >= NV.nz ? -1 : i * NV.nz + k; };
+function ground(x, z, h, lim) { const c = cell(x, z); let best = 0; if (c < 0) return 0; for (let l = 0; l < NV.nl; l++) { const v = W[l * NV.nx * NV.nz + c]; if (!v) break; if (Math.abs(v - h) <= lim && (!best || Math.abs(v - h) < Math.abs(best - h))) best = v; } return best; }
+const toY = h => NV.org[1] + h * NV.s, toH = y => Math.round((y - NV.org[1]) / NV.s);
+function nearest(x, y, z) { const h = toH(y); for (let r = 0; r < 3; r += .05) for (let a = 0, n = Math.max(1, Math.round(r * 40)); a < n; a++) { const X = x + r * Math.cos(a / n * 6.2832), Z = z + r * Math.sin(a / n * 6.2832), g = ground(X, Z, h, 8); if (g) return { x: X, z: Z, h: g }; } return null; }
+const P = { x: 12.6, z: -21.6, h: toH(1.55), y: 1.55, yaw: 2.6, pitch: -.03, eye: 1.6 }; let kid = false, night = false, run = false;
+function put(x, y, z, yaw) { const n = nearest(x, y, z); if (!n) return false; Object.assign(P, n); P.y = toY(P.h); if (yaw !== undefined) P.yaw = yaw; P.pitch = -.03; dirty = 10; return true; }
+put(12.6, 1.55, -21.6, 2.75);
+function step(dx, dz) { const d = Math.hypot(dx, dz), n = Math.ceil(d / .03); if (!n) return; dx /= n; dz /= n;
+  for (let i = 0; i < n; i++) { let g; if ((g = ground(P.x + dx, P.z + dz, P.h, STEP))) { P.x += dx; P.z += dz; P.h = g; } else if (dx && (g = ground(P.x + dx, P.z, P.h, STEP))) { P.x += dx; P.h = g; } else if (dz && (g = ground(P.x, P.z + dz, P.h, STEP))) { P.z += dz; P.h = g; } else break; } }
+const floorOf = () => P.y > 4.6 ? 1 : 0;
+function roomAt() { const f = floorOf(), i = Math.floor((P.x - NV.org[0]) / (NV.s * 2)), k = Math.floor((P.z - NV.org[2]) / (NV.s * 2)); if (i < 0 || k < 0 || i >= H.rm.nx || k >= H.rm.nz) return ''; const v = roomMap[(f * H.rm.nx + i) * H.rm.nz + k]; return v ? H.rm.names[f][v - 1] : ''; }
+
+// ---------- input ----------
+const keys = {}, KM = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
+let playing = false;
+addEventListener('keydown', e => { if (!playing || !active) return; if (e.code === 'Escape' && !$('plan').hidden) return plan(false); const k = KM[e.code]; if (k && $('plan').hidden) { keys[k] = 1; if (/^Arrow/.test(e.code)) e.preventDefault(); } });
+addEventListener('keyup', e => { const k = KM[e.code]; if (k) keys[k] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
+const V = $('view'), stick = $('stick'), knob = stick.firstElementChild; let mv = null, lk = null; const joy = { x: 0, y: 0 };
+const turn = (dx, dy, s) => { P.yaw -= dx * s; P.pitch = Math.max(-1.35, Math.min(1.35, P.pitch - dy * s)); dirty = 3; };
+const rest = () => { joy.x = joy.y = 0; knob.style.transform = ''; stick.style.cssText = ''; };
+V.addEventListener('pointerdown', e => { if (!playing) return; try { V.setPointerCapture(e.pointerId); } catch (_) {}
+  if (e.pointerType === 'mouse' || e.clientX > innerWidth * .45) { if (!lk) lk = { id: e.pointerId, x: e.clientX, y: e.clientY, m: e.pointerType === 'mouse' }; }
+  else if (!mv) { mv = { id: e.pointerId, x: e.clientX, y: e.clientY }; stick.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;bottom:auto;opacity:1`; } });
+V.addEventListener('pointermove', e => { if (mv && e.pointerId === mv.id) { let x = (e.clientX - mv.x) / 52, y = (e.clientY - mv.y) / 52; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 42}px,${y * 42}px)`; }
+  else if (lk && e.pointerId === lk.id) { turn(e.clientX - lk.x, e.clientY - lk.y, lk.m ? .0032 : .0052); lk.x = e.clientX; lk.y = e.clientY; } });
+const up = e => { if (mv && e.pointerId === mv.id) { mv = null; rest(); } if (lk && e.pointerId === lk.id) lk = null; }; V.addEventListener('pointerup', up); V.addEventListener('pointercancel', up);
+V.addEventListener('contextmenu', e => e.preventDefault());
+const tog = (id, f) => $(id).addEventListener('click', () => { const on = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', on); f(on); dirty = 30; V.focus({ preventScroll: true }); });
+tog('b-kid', v => { kid = v; }); tog('b-night', v => { night = v; }); tog('b-run', v => { run = v; });
+
+// ---------- plan ----------
+const [mx, mz, mw, mh] = H.mapbox; let pf = 0;
+function layout() { const r = $('fit').getBoundingClientRect(), s = Math.min(r.width / mw, r.height / mh); $('sheet').style.width = mw * s + 'px'; $('sheet').style.height = mh * s + 'px'; }
+function drawPlan() { $('pimg').src = H.maps[pf]; $('f0').setAttribute('aria-pressed', pf === 0); $('f1').setAttribute('aria-pressed', pf === 1); const box = $('labels'); box.textContent = '';
+  H.rooms.filter(r => r.f === pf && !/창고|기계실|보관함/.test(r.n)).forEach(r => { const b = document.createElement('button'), out = /외부/.test(r.n); let [x, y, z] = r.p; if (/마당/.test(r.n)) { x = 7.5; z = -6; } if (/서측/.test(r.n)) { x = 10.4; z = -19.6; } if (/테라스/.test(r.n)) { x = 15.4; z = -12.2; } if (/세탁/.test(r.n)) z = -3.75; if (/샤워/.test(r.n)) z = -2.5;
+    b.textContent = r.n.replace(/^외부 /, '').replace('마당(수영장·모래사장)', '마당').replace('서측(주출입)', '현관 앞').replace(/·.*(주방|자쿠지)$/, ''); if (out) b.className = 'out'; b.style.left = (x - mx) / mw * 100 + '%'; b.style.top = (z - mz) / mh * 100 + '%';
+    b.addEventListener('click', e => { e.stopPropagation(); if (go(x, z)) plan(false); }); box.append(b); });
+  $('me').hidden = floorOf() !== pf; $('me').style.left = (P.x - mx) / mw * 100 + '%'; $('me').style.top = (P.z - mz) / mh * 100 + '%'; $('me').style.transform = `rotate(${-P.yaw}rad)`; layout(); }
+function longest() { let best = 0, by = P.yaw; for (let a = 0; a < 16; a++) { const y = a / 16 * 6.2832; let x = P.x, z = P.z, h = P.h, d = 0; for (; d < 8; d += .1) { x -= Math.sin(y) * .1; z -= Math.cos(y) * .1; const g = ground(x, z, h, STEP); if (!g) break; h = g; } if (d > best) { best = d; by = y; } } return by; }
+function go(x, z) { const ok = pf ? put(x, 5.6, z) : put(x, 2.4, z) || put(x, 1.8, z); if (ok) { P.yaw = longest(); snap(); } return ok; }
+function plan(on) { $('plan').hidden = !on; if (on) { for (const k in keys) keys[k] = 0; pf = floorOf(); drawPlan(); } else { dirty = 10; V.focus({ preventScroll: true }); } }
+$('b-plan').addEventListener('click', () => plan(true)); $('b-close').addEventListener('click', () => plan(false)); $('f0').addEventListener('click', () => { pf = 0; drawPlan(); }); $('f1').addEventListener('click', () => { pf = 1; drawPlan(); });
+$('sheet').addEventListener('click', e => { const r = $('sheet').getBoundingClientRect(); if (go(mx + (e.clientX - r.left) / r.width * mw, mz + (e.clientY - r.top) / r.height * mh)) plan(false); });
+addEventListener('resize', () => { if (!$('plan').hidden) layout(); });
+
+// ---------- frame ----------
+const li = (x, y, z, c) => { const i = Math.floor((x - lorg.x) / H.light.s), j = Math.floor((y - lorg.y) / H.light.s), k = Math.floor((z - lorg.z) / H.light.s); if (i < 0 || j < 0 || k < 0 || i >= lx || j >= ly || k >= lz) return c === 1 ? 0 : 1; const v = lv[((k * ly + j) * lx + i) * 4 + c] / 255; return v * v; };
+function exposure() { // the eye opens up indoors and closes outdoors
+  let s = 0; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), y = P.y + P.eye; for (const d of [0, .7, 1.5, 2.4]) { const x = P.x + fx * d, z = P.z + fz * d; s += night ? li(x, y, z, 1) * 2.5 + .04 : li(x, y, z, 0) * 1.2 + li(x, y, z, 2) * .5 + li(x, y, z, 1) * .5; } s /= 4;
+  return night ? Math.max(.6, Math.min(1.9, .46 / (s + .2))) : Math.max(.72, Math.min(2.3, .86 / (s + .12))); }
+let eT = 1; const HALF = Math.PI / 2;
+function doorsMove(dt) { let mv_ = false; for (const d of doors) { const near = Math.hypot(P.x - d.c[0], P.z - d.c[1]) < (d.w > 2 ? 2.4 : 1.35) && Math.abs(P.y - d.y) < 1.1; if (near && !d.to) { const w = d.ax === 0 ? Math.sign(d.c[1] - P.z) : Math.sign(d.c[0] - P.x); d.sg = d.ax === 0 ? -d.s * w : d.s * w; } d.to = near ? 1 : 0; const p = d.a; d.a += Math.max(-dt * 2.6, Math.min(dt * 2.6, d.to - d.a)); if (p !== d.a) { mv_ = true; const t = d.a * d.a * (3 - 2 * d.a); if (d.w > 2) d.g.scale[d.ax === 0 ? 'x' : 'z'] = 1 - .86 * t; else d.g.rotation.y = (d.sg || 1) * t * HALF * .97; } } return mv_; }
+function place() { const r = roomAt(), t = (floorOf() ? '2층 ' : '1층 ') + (r ? r.replace(/\(.*/, '').replace('외부 서측', '현관 앞').replace('외부 ', '') : ''); const s = r ? t : P.z < -18.6 || P.x > 17.8 ? '건물 바깥' : t.trim(); if ($('place').textContent !== s) $('place').textContent = s; }
+function camSet() { cam.position.set(P.x, P.y + P.eye, P.z); cam.rotation.set(P.pitch, P.yaw, 0); dome.position.copy(cam.position); }
+function snap() { P.y = toY(P.h); P.eye = kid ? 1.1 : 1.6; U.uE.value = eT = exposure(); doorsMove(9); camSet(); }
+let last = performance.now(), slow = 0, seen = 0, shrink = false;
+function sim(dt) {
+  let f = (keys.f ? 1 : 0) - (keys.b ? 1 : 0) - joy.y, s = (keys.r ? 1 : 0) - (keys.l ? 1 : 0) + joy.x; const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
+  if (keys.tl) turn(-dt * 1.9, 0, 1); if (keys.tr) turn(dt * 1.9, 0, 1);
+  if (l > .06) { const v = (run || keys.run ? 3.2 : 1.7) * dt, c = Math.cos(P.yaw), n = Math.sin(P.yaw); step((-n * f + c * s) * v, (-c * f - n * s) * v); dirty = 4; }
+  const ty = toY(P.h), te = kid ? 1.1 : 1.6, k = 1 - Math.exp(-dt * 9); if (Math.abs(ty - P.y) > .002) { P.y += (ty - P.y) * k; dirty = 3; } else P.y = ty; if (Math.abs(te - P.eye) > .002) { P.eye += (te - P.eye) * k; dirty = 3; }
+  if (doorsMove(dt)) dirty = 3;
+  eT = exposure(); if (Math.abs(eT - U.uE.value) > .01) { U.uE.value += (eT - U.uE.value) * (1 - Math.exp(-dt * 3)); dirty = Math.max(dirty, 2); }
+  const tn = night ? 1 : 0; if (U.uN.value !== tn) { U.uN.value = Math.abs(tn - U.uN.value) < .02 ? tn : U.uN.value + (tn - U.uN.value) * (1 - Math.exp(-dt * 5)); dirty = 3; }
+}
+function frame(now) {
+  if (!active) return; requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; if (document.hidden) return; const dt = Math.min(raw, .08);
+  if (playing && $('plan').hidden) { sim(dt); place(); }
+  if (dirty <= 0) { seen = 0; return; } if (shrink) { ratio = Math.max(.7, ratio * .82); size(); shrink = false; } dirty--; camSet(); U.uT.value = now / 1000; renderer.render(scene, cam);
+  if (playing && seen++ > 20) { slow = slow * .95 + raw * .05; if (slow > .034 && ratio > .7) { shrink = true; dirty = Math.max(dirty, 2); seen = 0; slow = .02; } }
+}
+self.__walk = { P, put, go, step, sim, ground, toY, toH, roomAt, doors, H, U, cam, scene, renderer, snap, keys, camSet, set: (k, v) => { if (k === 'night') { night = v; U.uN.value = v ? 1 : 0; } if (k === 'kid') kid = v; if (k === 'pf') pf = v; } };
+snap(); requestAnimationFrame(frame);
+$('prog').hidden = true; $('go').disabled = false; $('go').textContent = '걷기 시작';
+resume = () => { last = performance.now(); size(); dirty = 30; requestAnimationFrame(frame); };
+if (touch) letGo = () => { scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material && o.material.uniforms; if (m && m.map && m.map.value) m.map.value.dispose(); }); L3.dispose(); };
+$('go').addEventListener('click', () => { playing = true; $('start').hidden = true; $('bar').hidden = false; $('place').hidden = false; $('cross').hidden = touch; stick.hidden = !touch; dirty = 30; V.focus({ preventScroll: true }); });
+}
+// free the big viewer's graphics memory on phones while walking; it is sent again on return
+function freeViewer() { const k = window.__k3d; if (!k || !matchMedia('(pointer:coarse)').matches) return; k.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) if (m.map) m.map.dispose(); }); }
+function open() { if (active) return; active = true; window.__walking = true; root.hidden = false; freeViewer(); if (!booted) { booted = true; boot(); } else if (resume) resume(); }
+function close() { active = false; window.__walking = false; root.hidden = true; if (letGo) letGo(); if (location.hash === '#walk') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } if (window.__needModel) { window.__needModel(); window.__needModel = null; } window.dispatchEvent(new Event('resize')); }
+document.getElementById('mode-walk').addEventListener('click', open); $('exit').addEventListener('click', close);
+if (location.hash === '#walk') open(); addEventListener('hashchange', () => { if (location.hash === '#walk') open(); });
+})();
+
+</script>
 </body></html>
