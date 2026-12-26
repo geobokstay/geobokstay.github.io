@@ -191,9 +191,11 @@
   :where(#w-walk) button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
   :where(#w-walk) button[aria-pressed=true]{background:var(--on);color:#231c05}
   #w-place{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:6px 18px;border-radius:20px;background:var(--bar);white-space:nowrap;font-weight:600;pointer-events:none}
-  #w-bar{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;padding:0 12px;pointer-events:none}
+  #w-hl,#w-hr{position:fixed;padding:6px 14px;border-radius:18px;background:var(--on);color:#231c05;font-size:15px;font-weight:700;pointer-events:none;white-space:nowrap}
+  #w-hl{left:14px;bottom:calc(252px + env(safe-area-inset-bottom,0px))}#w-hr{right:14px;bottom:calc(330px + env(safe-area-inset-bottom,0px))}
+  #w-bar{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px;pointer-events:none}
   #w-bar button{pointer-events:auto;font-size:15px;padding:0 14px;white-space:nowrap}
-  #w-stick{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(20,28,26,.28);pointer-events:none;opacity:.75;left:88px;bottom:80px;top:auto}
+  #w-stick{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(20,28,26,.28);pointer-events:none;opacity:.75;left:88px;bottom:calc(126px + env(safe-area-inset-bottom,0px));top:auto}
   #w-stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.9)}
   #w-cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;opacity:.6;pointer-events:none}
   #w-start{position:fixed;inset:0;display:grid;align-content:end;padding:24px max(24px,6vw) calc(40px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent 20%,rgba(15,26,28,.86) 62%);background-color:rgba(15,26,28,.25)}
@@ -211,7 +213,7 @@
   #w-me{position:absolute;width:0;height:0;pointer-events:none}#w-me::after{content:"";position:absolute;left:-9px;top:-13px;border:9px solid transparent;border-top:0;border-bottom:24px solid #e2412e}
   #w-plan p{margin:0;text-align:center;font-size:14px}
   @media(max-width:380px){#w-bar{gap:5px;padding:0 6px}#w-bar button{padding:0 11px;font-size:14px}}
-  @media(max-height:460px){#w-start h1{font-size:30px}#w-start p{font-size:14px}#w-bar{justify-content:flex-end}}
+  @media(max-height:460px){#w-stick{bottom:16px}#w-hl{bottom:142px}#w-hr{bottom:120px}#w-bar{padding-left:170px;gap:6px}#w-start h1{font-size:30px}#w-start p{font-size:14px}#w-bar{justify-content:flex-end}}
   #w-exit{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:2}
 #w-start p{font-size:16px}
 @media(max-width:420px){#w-place{left:auto;right:12px;transform:none}}
@@ -1734,10 +1736,13 @@
 <div id="w-stick" hidden><i></i></div>
 <nav id="w-bar" hidden>
   <button id="w-b-plan">방 이동</button>
+  <button id="w-b-run" aria-pressed="false">속도 보통</button>
+  <button id="w-b-pass" aria-pressed="false">벽 통과</button>
   <button id="w-b-kid" aria-pressed="false">아이 눈높이</button>
   <button id="w-b-night" aria-pressed="false">밤</button>
-  <button id="w-b-run" aria-pressed="false">빠르게</button>
 </nav>
+<div id="w-hl" hidden>동그라미를 밀면 걷기</div>
+<div id="w-hr" hidden>이쪽을 밀면 둘러보기</div>
 <section id="w-plan" hidden aria-label="평면도에서 방 이동">
   <header><b>어디로 갈까요?</b><button id="w-f0">1층</button><button id="w-f1">2층</button><button id="w-b-close">닫기</button></header>
   <div id="w-fit"><div id="w-sheet"><img id="w-pimg" alt="평면도"><div id="w-labels"></div><div id="w-me"></div></div></div>
@@ -1759,8 +1764,8 @@ let active = false, booted = false, resume = null, letGo = null;
 async function boot() {
 const touch = matchMedia('(pointer:coarse)').matches;
 $('how').textContent = touch
-  ? '왼쪽 화면을 누른 채 밀면 걷고, 오른쪽 화면을 밀면 둘러봐요.'
-  : 'W A S D나 방향키로 걷고, 마우스를 누른 채 움직이면 둘러봐요. Shift를 누르면 빨라져요.';
+  ? '왼쪽 아래 동그라미를 가고 싶은 쪽으로 밀면 걷고, 오른쪽 화면을 밀면 둘러봐요. 속도와 벽 통과는 아래 버튼으로 바꿔요.'
+  : 'W A S D나 방향키로 걷고, 마우스를 누른 채 움직이면 둘러봐요. Shift를 누르면 빨라지고, G를 누르면 벽을 통과해요.';
 const fail = m => { $('go').textContent = m; $('prog').hidden = true; booted = false; };
 if (!window.THREE) return fail('인터넷 연결을 확인하고 새로고침해 주세요');
 
@@ -1879,10 +1884,13 @@ const cell = (x, z) => { const i = Math.floor((x - NV.org[0]) / NV.s), k = Math.
 function ground(x, z, h, lim) { const c = cell(x, z); let best = 0; if (c < 0) return 0; for (let l = 0; l < NV.nl; l++) { const v = W[l * NV.nx * NV.nz + c]; if (!v) break; if (Math.abs(v - h) <= lim && (!best || Math.abs(v - h) < Math.abs(best - h))) best = v; } return best; }
 const toY = h => NV.org[1] + h * NV.s, toH = y => Math.round((y - NV.org[1]) / NV.s);
 function nearest(x, y, z) { const h = toH(y); for (let r = 0; r < 3; r += .05) for (let a = 0, n = Math.max(1, Math.round(r * 40)); a < n; a++) { const X = x + r * Math.cos(a / n * 6.2832), Z = z + r * Math.sin(a / n * 6.2832), g = ground(X, Z, h, 8); if (g) return { x: X, z: Z, h: g }; } return null; }
-const P = { x: 12.6, z: -21.6, h: toH(1.55), y: 1.55, yaw: 2.6, pitch: -.03, eye: 1.6 }; let kid = false, night = false, run = false;
+const P = { x: 12.6, z: -21.6, h: toH(1.55), y: 1.55, yaw: 2.6, pitch: -.03, eye: 1.6 }; let kid = false, night = false, gear = 0, pass = false;
 function put(x, y, z, yaw) { const n = nearest(x, y, z); if (!n) return false; Object.assign(P, n); P.y = toY(P.h); if (yaw !== undefined) P.yaw = yaw; P.pitch = -.03; dirty = 10; return true; }
 put(12.6, 1.55, -21.6, 2.75);
+const GEAR = [['속도 보통', 1.7], ['속도 빠름', 3.6], ['속도 아주 빠름', 7.5]];
 function step(dx, dz) { const d = Math.hypot(dx, dz), n = Math.ceil(d / .03); if (!n) return; dx /= n; dz /= n;
+  if (pass) { // go through anything: follow the floor where there is one, keep the height inside walls and furniture
+    for (let i = 0; i < n; i++) { const x = P.x + dx, z = P.z + dz; if (cell(x, P.z) >= 0) P.x = x; if (cell(P.x, z) >= 0) P.z = z; const g = ground(P.x, P.z, P.h, STEP) || ground(P.x, P.z, P.h, 24); if (g) P.h = g; } return; }
   for (let i = 0; i < n; i++) { let g; if ((g = ground(P.x + dx, P.z + dz, P.h, STEP))) { P.x += dx; P.z += dz; P.h = g; } else if (dx && (g = ground(P.x + dx, P.z, P.h, STEP))) { P.x += dx; P.h = g; } else if (dz && (g = ground(P.x, P.z + dz, P.h, STEP))) { P.z += dz; P.h = g; } else break; } }
 const floorOf = () => P.y > 4.6 ? 1 : 0;
 function roomAt() { const f = floorOf(), i = Math.floor((P.x - NV.org[0]) / (NV.s * 2)), k = Math.floor((P.z - NV.org[2]) / (NV.s * 2)); if (i < 0 || k < 0 || i >= H.rm.nx || k >= H.rm.nz) return ''; const v = roomMap[(f * H.rm.nx + i) * H.rm.nz + k]; return v ? H.rm.names[f][v - 1] : ''; }
@@ -1890,20 +1898,22 @@ function roomAt() { const f = floorOf(), i = Math.floor((P.x - NV.org[0]) / (NV.
 // ---------- input ----------
 const keys = {}, KM = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
 let playing = false;
-addEventListener('keydown', e => { if (!playing || !active) return; if (e.code === 'Escape' && !$('plan').hidden) return plan(false); const k = KM[e.code]; if (k && $('plan').hidden) { keys[k] = 1; if (/^Arrow/.test(e.code)) e.preventDefault(); } });
+addEventListener('keydown', e => { if (!playing || !active) return; if (e.code === 'Escape' && !$('plan').hidden) return plan(false); if (e.code === 'KeyG' && $('plan').hidden && !e.repeat) return $('b-pass').click(); const k = KM[e.code]; if (k && $('plan').hidden) { keys[k] = 1; if (/^Arrow/.test(e.code)) e.preventDefault(); } });
 addEventListener('keyup', e => { const k = KM[e.code]; if (k) keys[k] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
 const V = $('view'), stick = $('stick'), knob = stick.firstElementChild; let mv = null, lk = null; const joy = { x: 0, y: 0 };
 const turn = (dx, dy, s) => { P.yaw -= dx * s; P.pitch = Math.max(-1.35, Math.min(1.35, P.pitch - dy * s)); dirty = 3; };
 const rest = () => { joy.x = joy.y = 0; knob.style.transform = ''; stick.style.cssText = ''; };
 V.addEventListener('pointerdown', e => { if (!playing) return; try { V.setPointerCapture(e.pointerId); } catch (_) {}
-  if (e.pointerType === 'mouse' || e.clientX > innerWidth * .45) { if (!lk) lk = { id: e.pointerId, x: e.clientX, y: e.clientY, m: e.pointerType === 'mouse' }; }
-  else if (!mv) { mv = { id: e.pointerId, x: e.clientX, y: e.clientY }; stick.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;bottom:auto;opacity:1`; } });
+  if (e.pointerType === 'mouse' || e.clientX > innerWidth * .45) { $('hr').hidden = true; if (!lk) lk = { id: e.pointerId, x: e.clientX, y: e.clientY, m: e.pointerType === 'mouse' }; }
+  else if (!mv) { $('hl').hidden = true; mv = { id: e.pointerId, x: e.clientX, y: e.clientY }; stick.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;bottom:auto;opacity:1`; } });
 V.addEventListener('pointermove', e => { if (mv && e.pointerId === mv.id) { let x = (e.clientX - mv.x) / 52, y = (e.clientY - mv.y) / 52; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 42}px,${y * 42}px)`; }
   else if (lk && e.pointerId === lk.id) { turn(e.clientX - lk.x, e.clientY - lk.y, lk.m ? .0032 : .0052); lk.x = e.clientX; lk.y = e.clientY; } });
 const up = e => { if (mv && e.pointerId === mv.id) { mv = null; rest(); } if (lk && e.pointerId === lk.id) lk = null; }; V.addEventListener('pointerup', up); V.addEventListener('pointercancel', up);
 V.addEventListener('contextmenu', e => e.preventDefault());
 const tog = (id, f) => $(id).addEventListener('click', () => { const on = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', on); f(on); dirty = 30; V.focus({ preventScroll: true }); });
-tog('b-kid', v => { kid = v; }); tog('b-night', v => { night = v; }); tog('b-run', v => { run = v; });
+tog('b-kid', v => { kid = v; }); tog('b-night', v => { night = v; });
+$('b-run').addEventListener('click', () => { gear = (gear + 1) % 3; $('b-run').textContent = GEAR[gear][0]; $('b-run').setAttribute('aria-pressed', gear > 0); V.focus({ preventScroll: true }); });
+tog('b-pass', v => { pass = v; if (!v && !ground(P.x, P.z, P.h, STEP)) { const y = P.y; if (!put(P.x, y, P.z) && !put(P.x, y - .8, P.z) && !put(P.x, y + .8, P.z)) put(12.6, 1.55, -21.6, 2.75); } });
 
 // ---------- plan ----------
 const [mx, mz, mw, mh] = H.mapbox; let pf = 0;
@@ -1934,7 +1944,7 @@ let last = performance.now(), slow = 0, seen = 0, shrink = false;
 function sim(dt) {
   let f = (keys.f ? 1 : 0) - (keys.b ? 1 : 0) - joy.y, s = (keys.r ? 1 : 0) - (keys.l ? 1 : 0) + joy.x; const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
   if (keys.tl) turn(-dt * 1.9, 0, 1); if (keys.tr) turn(dt * 1.9, 0, 1);
-  if (l > .06) { const v = (run || keys.run ? 3.2 : 1.7) * dt, c = Math.cos(P.yaw), n = Math.sin(P.yaw); step((-n * f + c * s) * v, (-c * f - n * s) * v); dirty = 4; }
+  if (l > .06) { const v = GEAR[Math.min(2, gear + (keys.run ? 1 : 0))][1] * dt, c = Math.cos(P.yaw), n = Math.sin(P.yaw); step((-n * f + c * s) * v, (-c * f - n * s) * v); dirty = 4; }
   const ty = toY(P.h), te = kid ? 1.1 : 1.6, k = 1 - Math.exp(-dt * 9); if (Math.abs(ty - P.y) > .002) { P.y += (ty - P.y) * k; dirty = 3; } else P.y = ty; if (Math.abs(te - P.eye) > .002) { P.eye += (te - P.eye) * k; dirty = 3; }
   if (doorsMove(dt)) dirty = 3;
   eT = exposure(); if (Math.abs(eT - U.uE.value) > .01) { U.uE.value += (eT - U.uE.value) * (1 - Math.exp(-dt * 3)); dirty = Math.max(dirty, 2); }
@@ -1951,7 +1961,7 @@ snap(); requestAnimationFrame(frame);
 $('prog').hidden = true; $('go').disabled = false; $('go').textContent = '걷기 시작';
 resume = () => { last = performance.now(); size(); dirty = 30; requestAnimationFrame(frame); };
 if (touch) letGo = () => { scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material && o.material.uniforms; if (m && m.map && m.map.value) m.map.value.dispose(); }); L3.dispose(); };
-$('go').addEventListener('click', () => { playing = true; $('start').hidden = true; $('bar').hidden = false; $('place').hidden = false; $('cross').hidden = touch; stick.hidden = !touch; dirty = 30; V.focus({ preventScroll: true }); });
+$('go').addEventListener('click', () => { playing = true; $('start').hidden = true; $('bar').hidden = false; $('place').hidden = false; $('cross').hidden = touch; stick.hidden = $('hl').hidden = $('hr').hidden = !touch; dirty = 30; V.focus({ preventScroll: true }); });
 }
 // free the big viewer's graphics memory on phones while walking; it is sent again on return
 function freeViewer() { const k = window.__k3d; if (!k || !matchMedia('(pointer:coarse)').matches) return; k.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) if (m.map) m.map.dispose(); }); }
